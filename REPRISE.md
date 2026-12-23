@@ -1,6 +1,21 @@
 # REPRISE – ElgatoLink (lire ce fichier seulement pour reprendre)
 
-**État** : V1.00 faite 2026-12-23, essayée sur la vraie touche par l'utilisateur ("C'est bon"). Publication GitHub : voir en bas. Prochaine version : 1.01.
+## A LIRE EN PREMIER (FR) — 12 lignes
+- Projet : remplace l'app Elgato pour un Stream Deck XL ; C# 5 (csc Windows, pas de `$""` ni `?.`), dossier `J:\claude\ElgatoLink`, GitHub public `F5pbgLudovic/ElgatoLink` (publié 2026-12-23, tag v1.00).
+- Version : reste **V1.00** tant que l'utilisateur ne dit pas de changer (« le temps de faire quelque chose de propre »). Prochaine : 1.01.
+- Compiler : `.\build.ps1` (`EL_OUT` = autre sortie). Installer : fermer ElgatoLink (par PID), copier `dist\ElgatoLink.exe` vers `%LOCALAPPDATA%\Programs\ElgatoLink\`, relancer (droit accordé, sans demander).
+- Essais sans la touche : `--apercu <dossier>` (PNG des pages), `--apercu-editeur`, `--test-obs`, `--test-net`, `--test-favicon`, `--test-direct`. Ne JAMAIS appuyer à l'aveugle sur Direct/REC réels ; les essais n'écrivent pas la vraie config.
+- Config réelle `%APPDATA%\ElgatoLink\config.json` : l'utilisateur réorganise ses touches, relire avant d'éditer, ElgatoLink fermé, Python utf-8-sig. Mot de passe OBS = DPAPI (`dpapi:…`), jamais en clair, aucun .bak.
+- Publier sur GitHub seulement sur demande (zip ignoré par .gitignore, vérifier `git ls-files`) ; README = captures fictives docs\ (ni commune ni applications perso). Publication : commit (message dans un fichier, `-F`), push avec `git -c credential.helper= -c 'credential.helper=!gh auth git-credential'`, `gh release create v1.00 dist\ElgatoLink.exe …`, re-télécharger et comparer le hash.
+- Pas vérifié en réel : vrai direct YouTube/Kick/Facebook, REC clignotant en vrai enregistrement, bulle FwCheck, clic gauche du tray.
+- Dépendances externes : OBSLink ≥ 1.13 (`J:\claude\OBSLink`, autre session) écrit `status.json` ; ne pas appeler `discovery.elgato.com/vsd2/` (renvoie les IP du réseau local).
+- Mémoire : `project-elgatolink.md` ; ce fichier = détail technique ci-dessous (lire seulement la partie utile).
+
+## READ FIRST (EN) — summary
+Lightweight C# (C# 5, Windows csc) replacement for Elgato's Stream Deck app (XL, 8×4). Build `.\build.ps1`; deploy by copying `dist\ElgatoLink.exe` to `%LOCALAPPDATA%\Programs\ElgatoLink\`. Keep version V1.00 unless told otherwise. Preview/test modes: `--apercu`, `--test-obs|net|favicon|direct`. Never click real Direct/REC keys blindly; edit the real config only with the app closed; OBS password stays DPAPI-encrypted. Publish to GitHub only on request (public repo `F5pbgLudovic/ElgatoLink`, README FR/EN with fictitious screenshots). OBS stream/target state comes from OBSLink ≥ 1.13 `status.json`. Third-party: Lucide (ISC), Simple Icons (CC0), Open-Meteo (CC BY 4.0).
+
+---
+**État** : V1.00 faite 2026-12-23, essayée sur la vraie touche par l'utilisateur ("C'est bon").  Prochaine version : 1.01.
 
 ## Quoi
 App Windows C# (.NET Framework 4.8, un seul exe, `csc` de Windows via `build.ps1`) qui remplace l'application Stream Deck d'Elgato pour un **Stream Deck XL** (USB 0FD9:008F, 8×4 touches, JPEG 96×96). ~50 Mo RAM. Dossier `J:\claude\ElgatoLink`.

@@ -14,6 +14,8 @@ Application Windows **légère** pour piloter un **Stream Deck XL** (8 × 4 touc
 - **Import d'un profil Stream Deck d'Elgato** (pages, dossiers, images, titres, raccourcis, multi-actions) : fait automatiquement au premier lancement, ou à la demande (« Importer Elgato… »).
 - **Touche Météo Alertes** (reprise de [StreamDeckMeteo](https://github.com/F5pbgLudovic/StreamDeckMeteo)) : température, rafales, pression, alertes **vent** et **orage** (écran d'alerte plein format, contour jaune clignotant, un appui arrête l'alerte 1 h), 6 écrans de détail par appuis courts, boucle automatique par appui long. 28 sources de prévisions au choix. Données [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 - **La touche…** : modèle, numéro de série et **version du micrologiciel**. La mise à jour du micrologiciel n'est volontairement **pas** faite par ElgatoLink (protocole non public, risque de rendre la touche inutilisable) : le bouton ouvre l'application Elgato pour cela.
+- **Icônes** : dessins vectoriels haute définition (rendu 4×, JPEG qualité 100), vraies icônes des applications, favicon des sites web, logos de marque (Twitch, YouTube, Kick, Facebook).
+- **Vérification du micrologiciel** : au démarrage puis toutes les 24 h, une bulle prévient quand une application Elgato plus récente (donc un micrologiciel possible) existe.
 - Démarrage avec Windows (case dans l'éditeur).
 
 ![écrans](docs/ecrans-principaux.png)
@@ -21,7 +23,10 @@ Application Windows **légère** pour piloter un **Stream Deck XL** (8 × 4 touc
 
 ## OBS Studio
 
-Touches OBS (scène, REC, pause, direct, caméra virtuelle, replay, muet d'une source, source visible, transition, raccourci) via le serveur WebSocket d'OBS (Outils > Réglages du serveur WebSocket), réglé dans « Réglages OBS… ». Éditeur : Suppr, Ctrl+Z / Ctrl+Y, Ctrl+C / Ctrl+V.
+Touches OBS (scène, REC, pause, direct, caméra virtuelle, replay, muet d'une source, source visible, transition, raccourci) via le serveur WebSocket d'OBS (Outils > Réglages du serveur WebSocket), réglé dans « Réglages OBS… » (le mot de passe est chiffré par Windows, DPAPI, pour votre session). Éditeur : Suppr, Ctrl+Z / Ctrl+Y, Ctrl+C / Ctrl+V.
+
+- **Direct** : fond noir au repos, **rouge vif** pendant le direct. **REC** : bouton gris sur fond noir, **rouge clignotant** pendant l'enregistrement, orange en pause.
+- **Cibles multi-sorties** (Twitch = flux principal d'OBS ; YouTube, Kick, Facebook… via le plugin [OBSLink](https://github.com/F5pbgLudovic/OBSLink) ≥ 1.13) : appui court = démarrer/arrêter, appui long (> 0,8 s) = arrêter. L'état réel est lu dans `%APPDATA%\obs-studio\plugin_config\OBSLink\status.json` ; avec un plugin plus ancien, ElgatoLink retient ce qu'il a demandé.
 
 ## Commande réseau
 
@@ -31,7 +36,7 @@ Action « Commande réseau » : requête HTTP (GET, ou POST avec contenu), messa
 
 1. **Fermez l'application Stream Deck d'Elgato** (une seule application peut piloter la touche à la fois).
 2. Lancez `ElgatoLink.exe`. Au premier lancement, le profil Elgato (« F5PBG » s'il existe, sinon le plus récent) est importé.
-3. Icône près de l'horloge : double-clic = éditeur, clic droit = quitter.
+3. Icône près de l'horloge : clic gauche (ou double-clic) = éditeur, clic droit = menu (éditeur, quitter).
 
 Configuration et images : `%APPDATA%\ElgatoLink\` (`config.json`, `images\`, `elgatolink.log`).
 
@@ -52,7 +57,11 @@ Aperçus sans la touche (PNG) : `ElgatoLink.exe --apercu dossier` (pages et écr
 
 ## Historique
 
-- **V1.00** (2026-12-23) : première version.
+- **V1.00** (2026-12-23) : première version (OBS, cibles OBSLink, commande réseau, icônes haute définition, vérification du micrologiciel).
+
+## Crédits
+
+Icônes d'interface : [Lucide](https://lucide.dev) (licence ISC). Logos de marque : [Simple Icons](https://simpleicons.org) (CC0) ; Twitch, YouTube, Kick et Facebook sont des marques de leurs propriétaires, utilisées uniquement pour identifier le service. Météo : Open-Meteo (CC BY 4.0). Détail : [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Licence **GNU GPL v3**, © 2026 F5PBG. Sans aucune garantie.
 
@@ -73,11 +82,16 @@ A **lightweight** Windows application to drive a **Stream Deck XL** (8 × 4 keys
 - **Import of an Elgato Stream Deck profile** (pages, folders, images, titles, shortcuts, multi-actions), automatic on first start or on demand.
 - **Weather key** (from [StreamDeckMeteo](https://github.com/F5pbgLudovic/StreamDeckMeteo)): temperature, gusts, pressure, **wind** and **storm** alerts (full-size alert screen, blinking yellow frame, a press silences the alert for 1 h), 6 detail screens, auto loop on long press. 28 forecast sources. Data by [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 - **Device info**: model, serial number and **firmware version**. Firmware updates are deliberately **not** done by ElgatoLink (undocumented protocol, risk of bricking the device): the button opens Elgato's app for that.
+- **Icons**: high-definition vector drawings (4× supersampled, JPEG quality 100), real application icons, website favicons, brand logos (Twitch, YouTube, Kick, Facebook).
+- **Firmware check**: at start and every 24 h, a balloon tells you when a newer Elgato app (hence a possible firmware) is out.
 - Start with Windows (checkbox in the editor).
 
 ## OBS Studio
 
-OBS keys (scene, record, pause, stream, virtual camera, replay, mute, source visibility, transition, hotkey) through OBS's WebSocket server (Tools > WebSocket Server Settings), configured in "OBS settings…". Editor: Delete, Ctrl+Z / Ctrl+Y, Ctrl+C / Ctrl+V.
+OBS keys (scene, record, pause, stream, virtual camera, replay, mute, source visibility, transition, hotkey) through OBS's WebSocket server (Tools > WebSocket Server Settings), configured in "OBS settings…" (the password is encrypted with Windows DPAPI for your account). Editor: Delete, Ctrl+Z / Ctrl+Y, Ctrl+C / Ctrl+V.
+
+- **Stream** key: black when idle, **bright red** while live. **REC** key: grey button on black, **blinking red** while recording, orange when paused.
+- **Multi-output targets** (Twitch = OBS main stream; YouTube, Kick, Facebook… through the [OBSLink](https://github.com/F5pbgLudovic/OBSLink) plugin ≥ 1.13): short press = start/stop, long press (> 0.8 s) = stop. The real state is read from `%APPDATA%\obs-studio\plugin_config\OBSLink\status.json`; with an older plugin ElgatoLink remembers what it asked.
 
 ## Network command
 
@@ -87,7 +101,7 @@ OBS keys (scene, record, pause, stream, virtual camera, replay, mute, source vis
 
 1. **Close Elgato's Stream Deck application** (only one program can drive the device).
 2. Run `ElgatoLink.exe`. On first start the Elgato profile is imported.
-3. Tray icon: double-click = editor, right-click = quit.
+3. Tray icon: left-click (or double-click) = editor, right-click = menu (editor, quit).
 
 Settings and images: `%APPDATA%\ElgatoLink\`.
 
@@ -96,5 +110,9 @@ Settings and images: `%APPDATA%\ElgatoLink\`.
 ```powershell
 .\build.ps1        # C# compiler shipped with Windows -> dist\ElgatoLink.exe
 ```
+
+## Credits
+
+UI icons: [Lucide](https://lucide.dev) (ISC). Brand logos: [Simple Icons](https://simpleicons.org) (CC0); Twitch, YouTube, Kick and Facebook are trademarks of their owners, used only to identify the service. Weather: Open-Meteo (CC BY 4.0). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 Licence **GNU GPL v3**, © 2026 F5PBG. No warranty.
