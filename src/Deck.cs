@@ -103,7 +103,7 @@ namespace ElgatoLink
                 b.RotateFlip(RotateFlipType.Rotate180FlipNone);
                 using (var ms = new MemoryStream())
                 {
-                    var ep = new EncoderParameters(1); ep.Param[0] = new EncoderParameter(Encoder.Quality, 90L);
+                    var ep = new EncoderParameters(1); ep.Param[0] = new EncoderParameter(Encoder.Quality, 100L);
                     b.Save(ms, jpg, ep); return ms.ToArray();
                 }
             }

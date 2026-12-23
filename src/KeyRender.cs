@@ -46,14 +46,33 @@ namespace ElgatoLink
         }
         public static void ForgetImages() { images.Clear(); icons.Clear(); }
 
+        // dessin haute definition : rendu a 4x puis reduction de qualite vers 96 px (bords et textes lisses)
+        public const int SS = 4;
+        public static Bitmap Hd(Action<Graphics> draw)
+        {
+            var small = new Bitmap(Deck.Px, Deck.Px);
+            using (var big = new Bitmap(Deck.Px * SS, Deck.Px * SS))
+            {
+                using (var g = Graphics.FromImage(big))
+                {
+                    g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAlias; g.InterpolationMode = InterpolationMode.HighQualityBicubic; g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                    g.ScaleTransform(SS, SS); draw(g);
+                }
+                using (var g2 = Graphics.FromImage(small))
+                {
+                    g2.InterpolationMode = InterpolationMode.HighQualityBicubic; g2.PixelOffsetMode = PixelOffsetMode.HighQuality; g2.CompositingQuality = CompositingQuality.HighQuality;
+                    g2.DrawImage(big, new Rectangle(0, 0, Deck.Px, Deck.Px), 0, 0, big.Width, big.Height, GraphicsUnit.Pixel);
+                }
+            }
+            return small;
+        }
+
         public static Bitmap Render(KeyCfg k, bool blank)
         {
-            var bmp = new Bitmap(Deck.Px, Deck.Px);
-            using (var g = Graphics.FromImage(bmp))
+            return Hd(g =>
             {
-                g.SmoothingMode = SmoothingMode.AntiAlias; g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit; g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                 g.Clear(Color.Black);
-                if (k == null || blank) return bmp;
+                if (k == null || blank) return;
                 var im = UserImage(k.Image);
                 if (im != null) g.DrawImage(im, 0, 0, Deck.Px, Deck.Px);
                 else
@@ -63,8 +82,7 @@ namespace ElgatoLink
                     else Glyph(g, k);
                 }
                 if (k.ShowTitle && !string.IsNullOrEmpty(k.Title)) Title(g, k);
-            }
-            return bmp;
+            });
         }
 
         static void Glyph(Graphics g, KeyCfg k)

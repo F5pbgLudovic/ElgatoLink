@@ -44,10 +44,9 @@ namespace ElgatoLink
 
         public Bitmap Frame()
         {
-            var bmp = new Bitmap(Deck.Px, Deck.Px);
-            using (var g = Graphics.FromImage(bmp))
+            return KeyRender.Hd(g =>
             {
-                g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(Color.FromArgb(24, 26, 32)); Plate(g, Tint(key.Path, Kind(key.Path, key.Args + " " + key.Title)));
+                g.Clear(Color.FromArgb(24, 26, 32)); Plate(g, Tint(key.Path, Kind(key.Path, key.Args + " " + key.Title)));
                 var im = KeyRender.UserImage(key.Image);
                 if (im != null) g.DrawImage(im, 0, 0, Deck.Px, Deck.Px);
                 bool on = false, alert = false, dim = false, warn = false, muted = false; string tag = null;
@@ -69,8 +68,7 @@ namespace ElgatoLink
                 if (border != null) using (var p = new Pen(border.Value, 5)) g.DrawRectangle(p, 2, 2, Deck.Px - 5, Deck.Px - 5);
                 if (tag != null) using (var f = new Font("Segoe UI", 12, FontStyle.Bold, GraphicsUnit.Pixel)) { g.FillRectangle(new SolidBrush(alert ? Red : Orange), 8, 8, 44, 17); g.DrawString(tag, f, Brushes.White, 11, 9); }
                 if (!ObsClient.Connected) using (var b = new SolidBrush(Color.FromArgb(150, 150, 150))) g.FillEllipse(b, Deck.Px - 14, 6, 8, 8);
-            }
-            return bmp;
+            });
         }
 
         // categorie d'icone d'apres la commande et le nom (scene / source)
