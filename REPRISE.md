@@ -32,5 +32,8 @@ App Windows C# (.NET Framework 4.8, un seul exe, `csc` de Windows via `build.ps1
 - Piège : Frame() ne doit jamais interroger OBS (boucle Raise → redessin → requête).
 - Piège : modifier config.json seulement ElgatoLink fermé ; l'utilisateur réorganise ses touches lui-même, relire avant d'éditer ; édits multilignes avec Python.
 
+- Icônes d'application : IShellItemImageFactory 256 px (KeyRender.ShellIcon), Update.exe → exe installé à côté ; rendu des touches à 4x (KeyRender.Hd), JPEG qualité 100.
+- Vérif micrologiciel (src\FwCheck.cs) : micrologiciels embarqués dans l'app Elgato (aucun point public) → au démarrage +30 s puis toutes les 24 h, compare la dernière version de l'app Elgato (gc-updates.elgato.com app-version-check) à la version installée/déjà signalée (Cfg.FwAppSeen) et affiche une bulle. Bulle NON essayée en réel (seul le cas « à jour » l'a été).
+
 ## Idées pour la suite
 Profils multiples / selon l'application active, glisser-déposer d'un .exe dans la grille, icône du `.exe` Windows Store, mise à jour automatique d'ElgatoLink par GitHub, appuis longs configurables.

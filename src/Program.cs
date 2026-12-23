@@ -47,6 +47,7 @@ namespace ElgatoLink
                 if (Process.GetProcessesByName("StreamDeck").Length > 0)
                     tray.ShowBalloonTip(8000, "ElgatoLink", "L'application Stream Deck d'Elgato est ouverte : fermez-la pour qu'ElgatoLink pilote la touche.", ToolTipIcon.Warning);
                 Ctl.Start();
+                FwCheck.Start(Ctl, tray, ctx);
                 if (wantEditor) OpenEditor();
                 Application.Run();
                 ObsClient.Shutdown(); Ctl.Dispose(); tray.Dispose();

@@ -61,6 +61,7 @@ namespace ElgatoLink
         public bool Autostart { get; set; }
         public string Lang { get; set; }
         public string LastPage { get; set; }
+        public string FwAppSeen { get; set; }
         public ObsCfg Obs { get; set; }
         public Config() { Pages = new List<PageCfg>(); Brightness = 60; Lang = "fr"; }
 
