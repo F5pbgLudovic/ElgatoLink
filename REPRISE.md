@@ -1,0 +1,30 @@
+# REPRISE – ElgatoLink (lire ce fichier seulement pour reprendre)
+
+**État** : V1.00 faite 2026-12-23, essayée sur la vraie touche par l'utilisateur ("C'est bon"). Publication GitHub : voir en bas. Prochaine version : 1.01.
+
+## Quoi
+App Windows C# (.NET Framework 4.8, un seul exe, `csc` de Windows via `build.ps1`) qui remplace l'application Stream Deck d'Elgato pour un **Stream Deck XL** (USB 0FD9:008F, 8×4 touches, JPEG 96×96). ~50 Mo RAM. Dossier `J:\claude\ElgatoLink`.
+
+## Fichiers (src\)
+- `Hid.cs` HID natif (SetupDi, 2 handles lecture/écriture, `CancelIoEx` à la fermeture). `Deck.cs` protocole XL V2 : image = rapports 1024 octets (`02 07 touche fin lenLo lenHi pageLo pageHi` + 1016 octets), JPEG tourné de 180°, états des touches = octets 4..35 du rapport 1, luminosité = feature `03 08 %`, version micrologiciel = feature 5 (texte dès l'octet 6), série = feature 6 (dès 2). Reconnexion toutes les 2 s.
+- `Model.cs` config JSON (`%APPDATA%\ElgatoLink\config.json`, images PNG dans `images\`), `Log` → `elgatolink.log`.
+- `Importer.cs` profil Elgato (ProfilesV3 : `manifest.json` par page, clés "col,row"). Correspondances : openapp→app, hotkey, multimedia idx (0 préc, 1 lecture, 2 suiv, 4 muet, 5 vol+, 6 vol−), keybrightness idx (0 +, 1 −), sleep, openchild→folder, backtoparent, multiactions.routine→multi, météo F5PBG→weather. Spotify/Météo Elgato ignorés.
+- `Actions.cs` exécution (keybd_event, SendInput unicode, amène l'appli au premier plan). `KeyRender.cs` dessin des touches statiques. `Controller.cs` pages/dossiers/veille/luminosité, dessin différentiel (compare les JPEG).
+- `Svg.cs` mini rendu SVG (sous-ensemble : g/rect/circle/line/polygon/path avec arcs/text+tspan/dégradé vertical) vers GDI+. `WeatherData.cs` Open-Meteo + `Analyse`. `WeatherKey.cs` logique/minuteries/appuis, `WeatherView.cs` les SVG (portés du plugin JS StreamDeckMeteo V1.03, mêmes coordonnées en 144 px, réduits à 96).
+- `EditorForm.cs` éditeur (+ `HotkeyDialog`, `Autostart`), `WeatherSettingsForm.cs` (+ classe `UI` thème sombre), `DeviceForm.cs` (« La touche… »), `Apercu.cs` modes `--apercu` / `--apercu-editeur` (PNG sans la touche), `Program.cs` (mutex, icône zone de notification).
+
+## Méthode
+- Compiler : `.\build.ps1` (variable `EL_OUT` = autre dossier de sortie, utile quand l'exe tourne).
+- Essais sans la touche : `ElgatoLink.exe --apercu <dossier>` puis lire les PNG.
+- Déployer : fermer ElgatoLink, copier `dist\ElgatoLink.exe` vers `%LOCALAPPDATA%\Programs\ElgatoLink\` (copie lancée au démarrage de Windows, clé Run `ElgatoLink`), relancer.
+- L'application Elgato doit rester fermée (son démarrage auto et celui de « Volume Controller SD plugin » ont été retirés de Run le 2026-12-23). Sauvegarde du profil Elgato : `J:\claude\ElgatoLink-sauvegarde-profil-Elgato-2026-12-23.zip`.
+
+## Pièges
+- Aucune bibliothèque JSON : `JavaScriptSerializer` (`DeserializeObject` rend `object[]`, pas `ArrayList`).
+- Pas de `AutomaticDecompression` sur la requête Open-Meteo (erreur de bloc deflate).
+- Un fichier `.cs` très long ne passe pas par un heredoc bash : utiliser l'outil Write.
+- Ne pas appeler l'URL `discovery.elgato.com/vsd2/...` (renvoie les adresses du réseau local). Pas de point public pour la dernière version du micrologiciel trouvé ; la mise à jour du micrologiciel est volontairement laissée à l'application Elgato.
+- Captures du README : ne pas montrer la commune de l'utilisateur ni ses applications.
+
+## Idées pour la suite
+Profils multiples / selon l'application active, glisser-déposer d'un .exe dans la grille, icône du `.exe` Windows Store, mise à jour automatique d'ElgatoLink par GitHub, appuis longs configurables.
