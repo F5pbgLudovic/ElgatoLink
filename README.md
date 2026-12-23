@@ -41,6 +41,10 @@ Touches OBS (scène, REC, pause, direct, caméra virtuelle, replay, muet d'une s
 
 Action « Commande réseau » : requête HTTP (GET, ou POST avec contenu), message UDP ou TCP vers un hôte:port, avec fin de ligne en option.
 
+## Configuration d'exemple
+
+Le dossier [exemples/](exemples/) contient une configuration complète prête à l'emploi (8 pages : navigateurs, applications, raccourcis, émojis, liens, page OBS de 30 touches, météo) avec ses images. Pour l'installer (ou restaurer une sauvegarde) : fermez ElgatoLink, puis lancez `exemples\installer-exemple.ps1` (votre `config.json` actuel est gardé en `config.json.avant-exemple`). Ensuite : « Réglages OBS… » pour votre mot de passe, la touche Météo pour votre position, et modifiez les chemins des applications qui ne sont pas chez vous.
+
 ## Utilisation
 
 1. **Fermez l'application Stream Deck d'Elgato** (une seule application peut piloter la touche à la fois).
@@ -105,6 +109,10 @@ OBS keys (scene, record, pause, stream, virtual camera, replay, mute, source vis
 ## Network command
 
 "Network command" action: HTTP request (GET, or POST with a body), UDP or TCP message to host:port, optional CR LF.
+
+## Example configuration
+
+The [exemples/](exemples/) folder holds a complete ready-to-use configuration (8 pages: browsers, apps, shortcuts, emojis, links, a 30-key OBS page, weather) with its images. To install it (or restore a backup): quit ElgatoLink, then run `exemples\installer-exemple.ps1` (your current `config.json` is kept as `config.json.avant-exemple`). Then set your OBS password in "OBS settings…", your location on the Weather key, and fix any application path that differs on your PC.
 
 ## Usage
 

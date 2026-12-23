@@ -8,6 +8,7 @@
 - Config réelle `%APPDATA%\ElgatoLink\config.json` : l'utilisateur réorganise ses touches, relire avant d'éditer, ElgatoLink fermé, Python utf-8-sig. Mot de passe OBS = DPAPI (`dpapi:…`), jamais en clair, aucun .bak.
 - Publier sur GitHub seulement sur demande (zip ignoré par .gitignore, vérifier `git ls-files`) ; README = captures fictives docs\ (ni commune ni applications perso). Publication : commit (message dans un fichier, `-F`), push avec `git -c credential.helper= -c 'credential.helper=!gh auth git-credential'`, `gh release create v1.00 dist\ElgatoLink.exe …`, re-télécharger et comparer le hash.
 - Pas vérifié en réel : vrai direct YouTube/Kick/Facebook, REC clignotant en vrai enregistrement, bulle FwCheck, clic gauche du tray.
+- `exemples\` = copie de la config de l'utilisateur ASSAINIE (mot de passe OBS vidé, position météo = Paris) + images + installer-exemple.ps1 ; la régénérer depuis %APPDATA%\ElgatoLink après de gros changements, même assainissement.
 - Dépendances externes : OBSLink ≥ 1.13 (`J:\claude\OBSLink`, autre session) écrit `status.json` ; ne pas appeler `discovery.elgato.com/vsd2/` (renvoie les IP du réseau local).
 - Mémoire : `project-elgatolink.md` ; ce fichier = détail technique ci-dessous (lire seulement la partie utile).
 
