@@ -130,6 +130,16 @@ namespace ElgatoLink
             var pen = new Pen(white, 4.5f) { LineJoin = LineJoin.Round, StartCap = LineCap.Round, EndCap = LineCap.Round };
             var wb = new SolidBrush(white);
             float cx = 48, cy = 36;
+            string icon = null;
+            switch (kind)
+            {
+                case "recordpause": icon = "pause"; break; case "stream": icon = "radio"; break; case "vcam": icon = "webcam"; break; case "replay": icon = "history"; break;
+                case "savereplay": icon = "download"; break; case "transition": icon = "blend"; break; case "mic": icon = muted ? "mic-off-r" : "mic"; break;
+                case "speaker": icon = muted ? "volume-x-r" : "volume-2"; break; case "radio": icon = muted ? "volume-x-r" : "radio-tower"; break; case "camera": icon = "video"; break; case "film": icon = "clapperboard"; break;
+                case "monitor": icon = "monitor"; break; case "globe": icon = "globe"; break; case "tablet": icon = "tablet"; break; case "book": icon = "book-open"; break;
+                case "sceneitem": icon = dim ? "eye-off" : "eye"; break; case "scene": icon = "layout-dashboard"; break; case "hotkey": icon = "keyboard"; break;
+            }
+            if (icon != null && KeyRender.Pic(g, "ic-" + icon + (icon.EndsWith("-r") ? "" : "-w") + ".png", cx, cy, 58)) { pen.Dispose(); return; }
             switch (kind)
             {
                 case "record":
@@ -167,20 +177,10 @@ namespace ElgatoLink
         }
 
         // vrais logos (Simple Icons, CC0) aux vraies couleurs ; en blanc quand le fond est rouge (direct en cours)
-        static readonly Dictionary<string, Bitmap> logos = new Dictionary<string, Bitmap>();
         static void Logo(Graphics g, string kind, bool live)
         {
-            string name = "logo-" + (kind == "yt" ? "youtube" : kind == "fb" ? "facebook" : kind) + (live ? "-w" : "-c") + ".png";
-            Bitmap b;
-            lock (logos)
-            {
-                if (!logos.TryGetValue(name, out b))
-                {
-                    try { using (var st = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) using (var im = Image.FromStream(st)) b = new Bitmap(im); } catch { b = null; }
-                    logos[name] = b;
-                }
-            }
-            if (b == null) return;
+            string name = (kind == "yt" ? "youtube" : kind == "fb" ? "facebook" : kind) + (live ? "-w" : "-c") + ".png";
+            var b = KeyRender.Res(name); if (b == null) return;
             float box = 58, w = box, h = box * b.Height / b.Width; if (b.Width < b.Height) { h = box; w = box * b.Width / b.Height; }
             float cyL = live ? 41 : 36; g.DrawImage(b, 48 - w / 2 + (live ? 4 : 0), cyL - h / 2, w, h);
         }

@@ -78,6 +78,25 @@ namespace ElgatoLink
             return null;
         }
 
+        // icones vectorielles rasterisees (Lucide, licence ISC) et logos de marque, integres a l'exe : assets\*.png -> ressource "logo-<fichier>"
+        static readonly Dictionary<string, Bitmap> res = new Dictionary<string, Bitmap>();
+        public static Bitmap Res(string file)
+        {
+            lock (res)
+            {
+                Bitmap b; if (res.TryGetValue(file, out b)) return b;
+                try { using (var st = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("logo-" + file)) using (var im = Image.FromStream(st)) b = new Bitmap(im); } catch { b = null; }
+                res[file] = b; return b;
+            }
+        }
+        // dessine une icone de ressource centree en (cx, cy), tenant dans un carre de "box" px
+        public static bool Pic(Graphics g, string file, float cx, float cy, float box)
+        {
+            var b = Res(file); if (b == null) return false;
+            float w = box, h = box * b.Height / b.Width; if (b.Width < b.Height) { h = box; w = box * b.Width / b.Height; }
+            g.DrawImage(b, cx - w / 2, cy - h / 2, w, h); return true;
+        }
+
         public static Bitmap UserImage(string name)
         {
             if (string.IsNullOrEmpty(name)) return null;
@@ -138,20 +157,18 @@ namespace ElgatoLink
 
         static void Glyph(Graphics g, KeyCfg k)
         {
-            string t = null;
+            string ic = null;
             switch (k.Type)
             {
-                case "folder": t = "📁"; break; case "back": t = "↩"; break; case "next": t = "▶"; break; case "prev": t = "◀"; break;
-                case "media": t = new[] { "⏮", "⏯", "⏭", "⏹", "🔇", "🔊", "🔉" }[Math.Max(0, Math.Min(6, k.Idx))]; break;
-                case "brightness": t = k.Idx == 0 ? "☀+" : "☀−"; break; case "sleep": t = "☾"; break;
-                case "website": t = "🌐"; break; case "net": t = "⇄"; break; case "text": t = "Aa"; break; case "multi": t = "▶▶"; break; case "open": t = "📂"; break;
+                case "folder": ic = "folder"; break; case "back": ic = "corner-up-left"; break; case "next": ic = "chevrons-right"; break; case "prev": ic = "chevrons-left"; break;
+                case "media": ic = new[] { "skip-back", "play-pause", "skip-forward", "square", "volume-x", "volume-2", "volume-1" }[Math.Max(0, Math.Min(6, k.Idx))]; break;
+                case "brightness": ic = k.Idx == 0 ? "sun" : "sun-dim"; break; case "sleep": ic = "moon"; break;
+                case "website": ic = "globe"; break; case "text": ic = "type"; break; case "multi": ic = "layers"; break; case "open": ic = "folder-open"; break;
+                case "net": ic = "arrow-left-right"; break; case "hotkey": ic = "keyboard"; break;
             }
-            if (t == null) return;
-            using (var f = new Font("Segoe UI Symbol", 30, FontStyle.Bold, GraphicsUnit.Pixel))
-            {
-                var sz = g.MeasureString(t, f);
-                g.DrawString(t, f, Brushes.White, (Deck.Px - sz.Width) / 2, 12);
-            }
+            if (ic == null) return;
+            bool titled = k.ShowTitle && !string.IsNullOrEmpty(k.Title);
+            if (titled) Pic(g, "ic-" + ic + "-w.png", 48, 34, 54); else Pic(g, "ic-" + ic + "-w.png", 48, 48, 66);
         }
 
         public static void DrawTitle(Graphics g, KeyCfg k) { Title(g, k); }
