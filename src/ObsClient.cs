@@ -36,6 +36,42 @@ namespace ElgatoLink
         public static bool Recording, RecPaused, Streaming, VCam, Replay;
         // cibles OBSLink (YouTube, Kick, Facebook...) : OBSLink ne renvoie pas leur etat, on retient ce que ce programme a demande
         public static readonly HashSet<string> TargetOn = new HashSet<string>();
+        // etat reel publie par OBSLink >= 1.13 : %APPDATA%\obs-studio\plugin_config\OBSLink\status.json
+        public static readonly Dictionary<string, string> TargetNames = new Dictionary<string, string>();
+        public static bool TargetStatusReal;
+        static Thread stTh;
+        static void StartStatusReader()
+        {
+            if (stTh != null) return;
+            stTh = new Thread(() => { while (!stop) { try { ReadTargetStatus(); } catch { } Thread.Sleep(1000); } }) { IsBackground = true, Name = "obsstatus" }; stTh.Start();
+        }
+        static void ReadTargetStatus()
+        {
+            string f = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), @"obs-studio\plugin_config\OBSLink\status.json");
+            if (!System.IO.File.Exists(f)) { TargetStatusReal = false; return; }
+            var o = new JavaScriptSerializer().DeserializeObject(System.IO.File.ReadAllText(f, Encoding.UTF8)) as Dictionary<string, object>;
+            if (o == null) return;
+            int pid = Int(o, "obs_pid"); bool alive = false;
+            try { alive = pid > 0 && !System.Diagnostics.Process.GetProcessById(pid).HasExited; } catch { }
+            var live = new HashSet<string>(); var names = new Dictionary<string, string>(); object t;
+            if (o.TryGetValue("targets", out t) && t is System.Collections.IEnumerable)
+                foreach (var x in (System.Collections.IEnumerable)t)
+                {
+                    var d = x as Dictionary<string, object>; if (d == null) continue;
+                    string id = Str(d, "id"), st = Str(d, "state"); names[id] = Str(d, "name");
+                    if (st == "live" || st == "connecting") live.Add(id);
+                }
+            bool changed;
+            lock (TargetOn)
+            {
+                TargetStatusReal = alive;
+                changed = alive && !TargetOn.SetEquals(live);
+                if (alive && changed) { TargetOn.Clear(); foreach (var id in live) TargetOn.Add(id); }
+            }
+            lock (TargetNames) { TargetNames.Clear(); foreach (var kv in names) TargetNames[kv.Key] = kv.Value; }
+            if (changed) Raise();
+        }
+
         public static void Target(string id, bool start)
         {
             if (string.IsNullOrEmpty(id)) return;
@@ -59,7 +95,7 @@ namespace ElgatoLink
         {
             wanted = true;
             if (th != null) return;
-            th = new Thread(Loop) { IsBackground = true, Name = "obs" }; th.Start();
+            th = new Thread(Loop) { IsBackground = true, Name = "obs" }; th.Start(); StartStatusReader();
         }
         public static void Reconfigure() { restart = true; try { var w = ws; if (w != null) w.Abort(); } catch { } }
         public static void Shutdown() { stop = true; try { var w = ws; if (w != null) w.Abort(); } catch { } }
@@ -96,7 +132,7 @@ namespace ElgatoLink
                 catch (Exception e) { LastError = e.InnerException != null ? e.InnerException.Message : e.Message; }
                 finally
                 {
-                    bool was = Connected; Connected = false; Recording = RecPaused = Streaming = VCam = Replay = false; Scene = ""; lock (TargetOn) TargetOn.Clear();
+                    bool was = Connected; Connected = false; Recording = RecPaused = Streaming = VCam = Replay = false; Scene = ""; lock (TargetOn) { if (!TargetStatusReal) TargetOn.Clear(); }
                     lock (pending) pending.Clear();
                     try { if (w != null) w.Dispose(); } catch { }
                     ws = null; if (was) Raise();

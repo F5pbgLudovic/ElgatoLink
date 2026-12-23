@@ -430,8 +430,13 @@ namespace ElgatoLink
             }
             else if (k.Path == "target")
             {
-                y = TextRow("Identifiant de la cible", L, F, y, 340, k.Args, v => { k.Args = v; Changed2(); });
-                props.Controls.Add(UI.Hint("Identifiant = nombre de la cible dans OBSLink (raccourci « obs-multi-rtmp.start.<identifiant> »). Appui court = démarrer / arrêter, appui long = arrêter. OBSLink ne renvoie pas l'état : celui affiché est celui demandé par ElgatoLink.", F, y - 6, 560, 44)); y += 40;
+                props.Controls.Add(UI.Lbl("Cible OBSLink", L, y)); var tc = new ComboBox { Left = F, Top = y, Width = 340, DropDownStyle = ComboBoxStyle.DropDown };
+                var ids = new List<string>(); lock (ObsClient.TargetNames) foreach (var kv in ObsClient.TargetNames) { ids.Add(kv.Key); tc.Items.Add(kv.Value + "  (" + kv.Key + ")"); }
+                tc.Text = k.Args ?? ""; int cur = ids.IndexOf(k.Args ?? ""); if (cur >= 0) tc.SelectedIndex = cur;
+                tc.SelectedIndexChanged += (s, ev) => { if (tc.SelectedIndex >= 0) { k.Args = ids[tc.SelectedIndex]; Changed2(); } };
+                tc.TextChanged += (s, ev) => { if (tc.SelectedIndex < 0) { k.Args = tc.Text.Trim(); Changed2(); } };
+                props.Controls.Add(tc); y += 32;
+                props.Controls.Add(UI.Hint(ids.Count > 0 ? "Appui court = démarrer / arrêter, appui long = arrêter. L'état affiché est l'état réel d'OBSLink." : "La liste vient d'OBSLink 1.13 ou plus récent (lancé dans OBS). Sinon saisissez l'identifiant de la cible ; l'état affiché sera alors celui demandé par ElgatoLink.", F, y - 6, 560, 44)); y += 40;
             }
             else if (k.Path == "hotkey")
             {
