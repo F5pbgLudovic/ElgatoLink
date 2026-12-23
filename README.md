@@ -18,6 +18,15 @@ Application Windows **légère** pour piloter un **Stream Deck XL** (8 × 4 touc
 - **Vérification du micrologiciel** : au démarrage puis toutes les 24 h, une bulle prévient quand une application Elgato plus récente (donc un micrologiciel possible) existe.
 - Démarrage avec Windows (case dans l'éditeur).
 
+![éditeur](docs/demo-editeur.png)
+
+Page d'exemple (OBS : REC en cours en rouge, direct Twitch en rouge vif) et page « Bureau » (page fictive) :
+
+![page OBS](docs/demo-page1.png)
+![page Bureau](docs/demo-page2.png)
+
+Touche Météo :
+
 ![écrans](docs/ecrans-principaux.png)
 ![alerte](docs/ecrans-alerte.png)
 

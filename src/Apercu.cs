@@ -56,6 +56,55 @@ namespace ElgatoLink
             ObsClient.Shutdown(); hl.Stop();
         }
 
+
+        // page d'exemple fictive pour les captures du README : docs\demo-*.png (jamais la vraie config)
+        public static void Demo(string outDir)
+        {
+            Config.NoSave = true; Directory.CreateDirectory(outDir);
+            Func<string, string, string, KeyCfg> obs = (cmd, arg, title) => new KeyCfg { Type = "obs", Path = cmd, Args = arg, Title = title };
+            var cfg = new Config(); cfg.Obs = new ObsCfg();
+            var pg = new PageCfg { Id = "demo1", Name = "Direct" }; var K = pg.Keys; int n = 0;
+            foreach (var m in new[] { "Micro", "Bureau", "Musique", "Jeu", "Invités" }) K[n++] = obs("mute", m, m);
+            K[5] = obs("savereplay", "", "Sauver\nreplay"); K[6] = obs("transition", "", "Transition"); K[7] = obs("replay", "", "Replay");
+            K[8] = obs("record", "", "REC"); K[9] = obs("stream", "", "Direct\nTwitch"); K[10] = obs("target", "yt", "Direct\nYouTube"); K[11] = obs("target", "kick", "Direct\nKick"); K[12] = obs("target", "fb", "Direct\nFacebook"); K[13] = obs("vcam", "", "Caméra\nvirtuelle");
+            int j = 14; foreach (var sc in new[] { "Caméra", "Jeu", "Écran", "Tablette", "Web", "Pause", "Intro", "Fin", "Écran + cam", "Cinéma" }) K[j++] = obs("scene", sc, sc);
+            K[24] = new KeyCfg { Type = "prev", Title = "" }; K[31] = new KeyCfg { Type = "next", Title = "" };
+            K[25] = new KeyCfg { Type = "hotkey", Title = "Emotes", Hotkeys = new List<Hotkey> { new Hotkey { Ctrl = true, Vk = 0x45 } } };
+            var p2 = new PageCfg { Id = "demo2", Name = "Bureau" }; var L = p2.Keys;
+            L[0] = new KeyCfg { Type = "app", Title = "Explorateur", Exec = @"C:\Windows\explorer.exe" }; L[1] = new KeyCfg { Type = "app", Title = "Paint", Exec = @"C:\Windows\System32\mspaint.exe" }; L[2] = new KeyCfg { Type = "app", Title = "Registre", Exec = @"C:\Windows\regedit.exe" };
+            L[3] = new KeyCfg { Type = "open", Title = "Documents", Path = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments) };
+            L[4] = new KeyCfg { Type = "website", Title = "GitHub", Path = "https://github.com" };
+            L[5] = new KeyCfg { Type = "text", Title = "Texte", Text = "Bonjour !" }; L[6] = new KeyCfg { Type = "net", Title = "Réseau", Path = "http", Exec = "http://192.168.1.10/on" };
+            L[8] = new KeyCfg { Type = "media", Title = "", Idx = 0 }; L[9] = new KeyCfg { Type = "media", Title = "", Idx = 1 }; L[10] = new KeyCfg { Type = "media", Title = "", Idx = 2 }; L[11] = new KeyCfg { Type = "media", Title = "", Idx = 4 }; L[12] = new KeyCfg { Type = "media", Title = "", Idx = 6 }; L[13] = new KeyCfg { Type = "media", Title = "", Idx = 5 };
+            L[16] = new KeyCfg { Type = "brightness", Title = "Luminosité +", Idx = 0 }; L[17] = new KeyCfg { Type = "brightness", Title = "Luminosité -", Idx = 1 }; L[18] = new KeyCfg { Type = "sleep", Title = "Veille" }; L[19] = new KeyCfg { Type = "folder", Title = "Dossier", Target = "" };
+            L[24] = new KeyCfg { Type = "prev", Title = "" }; L[31] = new KeyCfg { Type = "next", Title = "" };
+            cfg.Pages.Add(pg); cfg.Pages.Add(p2);
+            ObsClient.TestCfg = new ObsCfg { Host = "127.0.0.1", Port = 1 };
+            var ctx = new WindowsFormsSynchronizationContext(); SynchronizationContext.SetSynchronizationContext(ctx);
+            var ctl = new Controller(cfg, ctx); ctl.LiveFactory = Live.Create;
+            Thread.Sleep(1500); Application.DoEvents();
+            ObsClient.Streaming = true; ObsClient.Recording = true; ObsClient.Scene = "Jeu"; lock (ObsClient.TargetOn) ObsClient.TargetOn.Add("yt");
+            int q = 0;
+            foreach (var p in cfg.Pages)
+            {
+                q++;
+                using (var m = new Bitmap(Deck.Cols * 100, Deck.Rows * 100)) using (var g = Graphics.FromImage(m))
+                {
+                    g.Clear(Color.FromArgb(40, 40, 40));
+                    for (int i = 0; i < Deck.Keys; i++)
+                    {
+                        var k = p.Keys[i]; if (k == null) { using (var br = new SolidBrush(Color.Black)) g.FillRectangle(br, (i % Deck.Cols) * 100 + 2, (i / Deck.Cols) * 100 + 2, 96, 96); continue; }
+                        using (var b = ctl.Preview(k)) g.DrawImage(b, (i % Deck.Cols) * 100 + 2, (i / Deck.Cols) * 100 + 2, 96, 96);
+                    }
+                    m.Save(Path.Combine(outDir, "demo-page" + q + ".png"));
+                }
+            }
+            var f = new EditorForm(ctl); f.StartPosition = FormStartPosition.Manual; f.Location = new Point(-3000, 0); f.Show();
+            var end = DateTime.Now.AddSeconds(3); while (DateTime.Now < end) { Application.DoEvents(); Thread.Sleep(50); }
+            using (var bm = new Bitmap(f.Width, f.Height)) { f.DrawToBitmap(bm, new Rectangle(0, 0, f.Width, f.Height)); bm.Save(Path.Combine(outDir, "demo-editeur.png")); }
+            f.Close(); ctl.Dispose();
+        }
+
         public static void Editor(string outDir)
         {
             Config.NoSave = true;

@@ -19,6 +19,7 @@ namespace ElgatoLink
         static void Main(string[] args)
         {
             if (args.Length >= 2 && args[0] == "--apercu") { Application.EnableVisualStyles(); Apercu.Run(args[1]); return; }
+            if (args.Length >= 2 && args[0] == "--apercu-demo") { Application.EnableVisualStyles(); Apercu.Demo(args[1]); return; }
             if (args.Length >= 2 && args[0] == "--apercu-editeur") { Application.EnableVisualStyles(); Apercu.Editor(args[1]); return; }
             if (args.Length >= 2 && args[0] == "--test-obs") { Application.EnableVisualStyles(); Apercu.TestObs(args[1]); return; }
             if (args.Length >= 2 && args[0] == "--test-favicon")
