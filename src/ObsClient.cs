@@ -34,6 +34,17 @@ namespace ElgatoLink
         public static volatile bool Connected;
         public static string Scene = "", LastError = "";
         public static bool Recording, RecPaused, Streaming, VCam, Replay;
+        // cibles OBSLink (YouTube, Kick, Facebook...) : OBSLink ne renvoie pas leur etat, on retient ce que ce programme a demande
+        public static readonly HashSet<string> TargetOn = new HashSet<string>();
+        public static void Target(string id, bool start)
+        {
+            if (string.IsNullOrEmpty(id)) return;
+            Request("TriggerHotkeyByName", D("hotkeyName", "obs-multi-rtmp." + (start ? "start." : "stop.") + id), (ok, r) =>
+            {
+                Log.W("OBS cible " + id + (start ? " demarrer" : " arreter") + " -> " + (ok ? "ok" : "ECHEC"));
+                if (ok) { lock (TargetOn) { if (start) TargetOn.Add(id); else TargetOn.Remove(id); } Raise(); }
+            });
+        }
         public static readonly Dictionary<string, bool> Muted = new Dictionary<string, bool>();
         public static event Action Changed; // appele dans le fil d'interface
 
@@ -85,7 +96,7 @@ namespace ElgatoLink
                 catch (Exception e) { LastError = e.InnerException != null ? e.InnerException.Message : e.Message; }
                 finally
                 {
-                    bool was = Connected; Connected = false; Recording = RecPaused = Streaming = VCam = Replay = false; Scene = "";
+                    bool was = Connected; Connected = false; Recording = RecPaused = Streaming = VCam = Replay = false; Scene = ""; lock (TargetOn) TargetOn.Clear();
                     lock (pending) pending.Clear();
                     try { if (w != null) w.Dispose(); } catch { }
                     ws = null; if (was) Raise();

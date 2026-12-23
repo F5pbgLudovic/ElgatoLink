@@ -17,7 +17,7 @@ namespace ElgatoLink
             new[]{"scene","Changer de scène","Scène"}, new[]{"record","Enregistrement : démarrer / arrêter","REC"}, new[]{"recordpause","Enregistrement : pause / reprise","Pause"},
             new[]{"stream","Direct : démarrer / arrêter","Direct"}, new[]{"vcam","Caméra virtuelle : marche / arrêt","Caméra\nvirtuelle"}, new[]{"replay","Tampon de relecture : marche / arrêt","Replay"},
             new[]{"savereplay","Sauver la relecture","Sauver\nreplay"}, new[]{"mute","Couper / rétablir une source audio","Muet"}, new[]{"sceneitem","Afficher / masquer une source d'une scène","Source"},
-            new[]{"transition","Mode studio : lancer la transition","Transition"}, new[]{"hotkey","Raccourci OBS (par son nom)","Raccourci\nOBS"} };
+            new[]{"transition","Mode studio : lancer la transition","Transition"}, new[]{"hotkey","Raccourci OBS (par son nom)","Raccourci\nOBS"}, new[]{"target","Cible OBSLink (YouTube, Kick, Facebook…) : démarrer / arrêter","Direct"} };
 
         readonly KeyCfg key; readonly Controller ctl; bool dead;
         public static ILiveKey Create(KeyCfg k, Controller c) { return new ObsKey(k, c); }
@@ -35,6 +35,7 @@ namespace ElgatoLink
         }
         public void KeyUp(long heldMs)
         {
+            if (key.Path == "target") { bool on; lock (ObsClient.TargetOn) on = ObsClient.TargetOn.Contains(key.Args ?? ""); ObsClient.Target(key.Args, heldMs > 800 ? false : !on); return; }   // appui long = arreter dans tous les cas
             Log.W("OBS touche : " + key.Path + " " + key.Args + " connecte=" + ObsClient.Connected);
             ObsClient.Do(key);
             if (key.Path == "mute" || key.Path == "sceneitem") System.Threading.ThreadPool.QueueUserWorkItem(_ => { System.Threading.Thread.Sleep(300); ctl.Post(Query); });
@@ -55,13 +56,20 @@ namespace ElgatoLink
                     case "scene": on = ObsClient.Connected && ObsClient.Scene == key.Args; break;
                     case "record": alert = ObsClient.Recording && !ObsClient.RecPaused; warn = ObsClient.Recording && ObsClient.RecPaused; tag = alert ? "REC" : warn ? "PAUSE" : null; break;
                     case "recordpause": warn = ObsClient.RecPaused; break;
+                    case "target": { lock (ObsClient.TargetOn) alert = ObsClient.TargetOn.Contains(key.Args ?? ""); tag = alert ? "LIVE" : null; break; }
                     case "stream": alert = ObsClient.Streaming; tag = alert ? "LIVE" : null; break;
                     case "vcam": on = ObsClient.VCam; break;
                     case "replay": on = ObsClient.Replay; break;
                     case "mute": { bool m; lock (ObsClient.Muted) muted = ObsClient.Muted.TryGetValue(key.Args ?? "", out m) && m; alert = muted; break; }
                     case "sceneitem": { bool v; lock (ObsClient.ItemOn) dim = ObsClient.ItemOn.TryGetValue(key.Args ?? "", out v) && !v; on = !dim && ObsClient.Connected; break; }
                 }
-                if (im == null) Symbol(g, key.Path, (key.Args ?? "") + " " + (key.Title ?? ""), alert || warn || on, muted, dim);
+                if (im == null)
+                {
+                    var sv = g.Save();
+                    if ((key.Title ?? "").Contains("\n") && key.ShowTitle) { g.TranslateTransform(48, 27); g.ScaleTransform(0.7f, 0.7f); g.TranslateTransform(-48, -36); }   // titre sur 2 lignes : dessin plus petit
+                    Symbol(g, key.Path, (key.Args ?? "") + " " + (key.Title ?? ""), alert || warn || on, muted, dim);
+                    g.Restore(sv);
+                }
                 if (!string.IsNullOrEmpty(key.Title) && key.ShowTitle) KeyRender.DrawTitle(g, key);
                 if (dim) using (var b = new SolidBrush(Color.FromArgb(120, 0, 0, 0))) g.FillRectangle(b, 0, 0, Deck.Px, Deck.Px);
                 Color? border = alert ? Red : warn ? Orange : on ? Green : (Color?)null;
@@ -76,6 +84,7 @@ namespace ElgatoLink
         {
             string n = (name ?? "").ToLowerInvariant();
             if (cmd == "mute") return (n.Contains("micro") || n.Contains("mic")) ? "mic" : (n.Contains("bureau") || n.Contains("vlc") || n.Contains("son") || n.Contains("ft2000") || n.Contains("ic7000")) ? "speaker" : "radio";
+            if (cmd == "stream" || cmd == "target") { if (n.Contains("twitch")) return "twitch"; if (n.Contains("youtube")) return "yt"; if (n.Contains("kick")) return "kick"; if (n.Contains("facebook")) return "fb"; return cmd == "target" ? "stream" : cmd; }
             if (cmd != "scene") return cmd;
             if (n.Contains("cam") || n.Contains("akaso") || n.Contains("video ftdx")) return "camera";
             if (n.Contains("montage") || n.Contains("tiktok") || n.Contains("9/16")) return "film";
@@ -99,7 +108,7 @@ namespace ElgatoLink
                 case "transition": return Color.FromArgb(24, 100, 62);
                 case "sceneitem": return Color.FromArgb(70, 70, 80);
             }
-            switch (kind) { case "camera": return Color.FromArgb(110, 50, 70); case "film": return Color.FromArgb(120, 70, 30); case "monitor": return Color.FromArgb(30, 78, 120); case "globe": return Color.FromArgb(24, 100, 100); case "radio": return Color.FromArgb(70, 60, 130); case "book": case "tablet": return Color.FromArgb(60, 90, 50); }
+            switch (kind) { case "twitch": return Color.FromArgb(100, 65, 165); case "yt": return Color.FromArgb(170, 24, 24); case "kick": return Color.FromArgb(40, 120, 30); case "fb": return Color.FromArgb(24, 100, 210); case "camera": return Color.FromArgb(110, 50, 70); case "film": return Color.FromArgb(120, 70, 30); case "monitor": return Color.FromArgb(30, 78, 120); case "globe": return Color.FromArgb(24, 100, 100); case "radio": return Color.FromArgb(70, 60, 130); case "book": case "tablet": return Color.FromArgb(60, 90, 50); }
             return Color.FromArgb(50, 58, 80);
         }
 
@@ -120,6 +129,13 @@ namespace ElgatoLink
             {
                 case "record": g.FillEllipse(new SolidBrush(active ? Color.FromArgb(255, 59, 48) : Color.FromArgb(235, 80, 80)), cx - 22, cy - 22, 44, 44); g.DrawEllipse(pen, cx - 26, cy - 26, 52, 52); break;
                 case "recordpause": g.FillRectangle(wb, cx - 17, cy - 21, 12, 42); g.FillRectangle(wb, cx + 5, cy - 21, 12, 42); break;
+                case "twitch":
+                    using (var gp = new GraphicsPath()) { gp.AddPolygon(new[] { new PointF(cx - 22, cy - 24), new PointF(cx + 24, cy - 24), new PointF(cx + 24, cy + 8), new PointF(cx + 10, cy + 22), new PointF(cx + 2, cy + 22), new PointF(cx - 8, cy + 22), new PointF(cx - 8, cy + 14), new PointF(cx - 22, cy + 14) }); g.DrawPath(pen, gp); }
+                    g.FillRectangle(wb, cx - 8, cy - 14, 5, 16); g.FillRectangle(wb, cx + 7, cy - 14, 5, 16); break;
+                case "yt": using (var gp = new GraphicsPath()) { float rr = 12; var rc = new RectangleF(cx - 28, cy - 19, 56, 38); gp.AddArc(rc.X, rc.Y, rr, rr, 180, 90); gp.AddArc(rc.Right - rr, rc.Y, rr, rr, 270, 90); gp.AddArc(rc.Right - rr, rc.Bottom - rr, rr, rr, 0, 90); gp.AddArc(rc.X, rc.Bottom - rr, rr, rr, 90, 90); gp.CloseFigure(); g.FillPath(wb, gp); }
+                    g.FillPolygon(new SolidBrush(Color.FromArgb(200, 20, 20)), new[] { new PointF(cx - 6, cy - 9), new PointF(cx - 6, cy + 9), new PointF(cx + 10, cy) }); break;
+                case "kick": g.FillRectangle(wb, cx - 18, cy - 24, 12, 48); g.FillPolygon(wb, new[] { new PointF(cx - 6, cy + 2), new PointF(cx + 8, cy - 24), new PointF(cx + 22, cy - 24), new PointF(cx + 6, cy + 2) }); g.FillPolygon(wb, new[] { new PointF(cx - 6, cy - 2), new PointF(cx + 6, cy - 2), new PointF(cx + 22, cy + 24), new PointF(cx + 8, cy + 24) }); break;
+                case "fb": using (var f = new Font("Segoe UI", 66, FontStyle.Bold, GraphicsUnit.Pixel)) { var sz = g.MeasureString("f", f); g.DrawString("f", f, wb, cx - sz.Width / 2 + 2, cy - 38); } break;
                 case "stream": g.DrawArc(pen, cx - 28, cy - 28, 56, 56, -50, 100); g.DrawArc(pen, cx - 28, cy - 28, 56, 56, 130, 100); g.DrawArc(pen, cx - 16, cy - 16, 32, 32, -50, 100); g.DrawArc(pen, cx - 16, cy - 16, 32, 32, 130, 100); g.FillEllipse(wb, cx - 6, cy - 6, 12, 12); break;
                 case "vcam": g.DrawRectangle(pen, cx - 26, cy - 15, 38, 30); g.FillPolygon(wb, new[] { new PointF(cx + 15, cy), new PointF(cx + 28, cy - 11), new PointF(cx + 28, cy + 11) }); g.DrawLine(pen, cx - 8, cy + 22, cx + 6, cy + 22); break;
                 case "replay": g.DrawArc(pen, cx - 22, cy - 22, 44, 44, -60, 290); g.FillPolygon(wb, new[] { new PointF(cx + 10, cy - 31), new PointF(cx + 25, cy - 15), new PointF(cx + 4, cy - 13) }); g.FillPolygon(wb, new[] { new PointF(cx - 6, cy - 9), new PointF(cx - 6, cy + 9), new PointF(cx + 9, cy) }); break;

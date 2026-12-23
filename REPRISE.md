@@ -36,6 +36,7 @@ App Windows C# (.NET Framework 4.8, un seul exe, `csc` de Windows via `build.ps1
 - Vérif micrologiciel (src\FwCheck.cs) : micrologiciels embarqués dans l'app Elgato (aucun point public) → au démarrage +30 s puis toutes les 24 h, compare la dernière version de l'app Elgato (gc-updates.elgato.com app-version-check) à la version installée/déjà signalée (Cfg.FwAppSeen) et affiche une bulle. Bulle NON essayée en réel (seul le cas « à jour » l'a été).
 - Touches « site web » sans image : favicon téléchargée directement depuis le site (src\Favicon.cs, cache %APPDATA%\ElgatoLink\favicons, échec = fichier .none ; TLS 1.2 forcé). Essai : `--test-favicon <png>`.
 - Action « Commande réseau » (type net : Path=http/udp/tcp, Exec=URL ou hôte:port, Text=contenu, Enter=CR LF) dans Actions.NetSend ; essai `--test-net <txt>` (écouteurs locaux) OK.
+- Cibles OBSLink (YouTube/Kick/Facebook) : commande obs « target », Args = id de la cible (obs-multi-rtmp.json du profil OBS), déclenche le raccourci OBS `obs-multi-rtmp.start|stop.<id>` (TriggerHotkeyByName). OBSLink ne renvoie PAS l'état : ElgatoLink retient ce qu'il a demandé (ObsClient.TargetOn, vidé à la reconnexion) ; appui long > 0,8 s = arrêter. Twitch = flux principal d'OBS (commande stream). NON essayé en direct réel. Touches à titre sur 2 lignes : dessin réduit à 70 %.
 
 ## Idées pour la suite
 Profils multiples / selon l'application active, glisser-déposer d'un .exe dans la grille, icône du `.exe` Windows Store, mise à jour automatique d'ElgatoLink par GitHub, appuis longs configurables.

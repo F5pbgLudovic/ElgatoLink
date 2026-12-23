@@ -428,6 +428,11 @@ namespace ElgatoLink
                     if (sc.Text != "") ObsClient.ListSceneItems(sc.Text, l => { var t = so.Text; so.Items.Clear(); foreach (var x in l) so.Items.Add(x); so.Text = t; });
                 }
             }
+            else if (k.Path == "target")
+            {
+                y = TextRow("Identifiant de la cible", L, F, y, 340, k.Args, v => { k.Args = v; Changed2(); });
+                props.Controls.Add(UI.Hint("Identifiant = nombre de la cible dans OBSLink (raccourci « obs-multi-rtmp.start.<identifiant> »). Appui court = démarrer / arrêter, appui long = arrêter. OBSLink ne renvoie pas l'état : celui affiché est celui demandé par ElgatoLink.", F, y - 6, 560, 44)); y += 40;
+            }
             else if (k.Path == "hotkey")
             {
                 y = TextRow("Nom du raccourci", L, F, y, 340, k.Args, v => { k.Args = v; Changed2(); });
