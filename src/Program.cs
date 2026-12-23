@@ -59,6 +59,7 @@ namespace ElgatoLink
                 }
                 bool wantEditor = args.Contains("--editeur") || args.Contains("--editor");
                 var ctx = new WindowsFormsSynchronizationContext(); SynchronizationContext.SetSynchronizationContext(ctx);
+                if (cfg.Obs != null && !string.IsNullOrEmpty(cfg.Obs.Plain)) { try { cfg.Save(); } catch { } }   // chiffre un ancien mot de passe en clair
                 Ctl = new Controller(cfg, ctx);
                 Ctl.LiveFactory = Live.Create; ObsClient.Init(ctx);
                 tray = new NotifyIcon { Icon = MakeIcon(), Text = "ElgatoLink " + Version, Visible = true };

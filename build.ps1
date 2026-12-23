@@ -6,7 +6,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $src = Get-ChildItem (Join-Path $root 'src') -Filter *.cs | ForEach-Object { $_.FullName }
 $args2 = @('/nologo','/target:winexe','/platform:x64','/unsafe','/optimize+','/codepage:65001',"/out:$out\ElgatoLink.exe",
-  '/r:System.dll','/r:System.Core.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Web.Extensions.dll','/r:System.Xml.dll')
+  '/r:System.dll','/r:System.Core.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll','/r:System.Web.Extensions.dll','/r:System.Xml.dll','/r:System.Security.dll')
 $ico = Join-Path $root 'ElgatoLink.ico'
 if (Test-Path $ico) { $args2 += "/win32icon:$ico" }
 & $csc @args2 $src

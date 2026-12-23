@@ -11,8 +11,22 @@ namespace ElgatoLink
 {
     class ObsCfg
     {
-        public string Host { get; set; } public int Port { get; set; } public string Password { get; set; }
-        public ObsCfg() { Host = "localhost"; Port = 4455; Password = ""; }
+        public string Host { get; set; } public int Port { get; set; }
+        string plain = "";
+        // mot de passe en clair, en memoire seulement
+        [ScriptIgnore] public string Plain { get { return plain; } set { plain = value ?? ""; } }
+        // forme ecrite dans config.json : chiffree par Windows (DPAPI, compte utilisateur courant) ; un ancien mot de passe en clair est relu puis rechiffre a la sauvegarde
+        public string Password
+        {
+            get { return plain.Length == 0 ? "" : "dpapi:" + Convert.ToBase64String(ProtectedData.Protect(Encoding.UTF8.GetBytes(plain), null, DataProtectionScope.CurrentUser)); }
+            set
+            {
+                value = value ?? "";
+                if (value.StartsWith("dpapi:")) { try { plain = Encoding.UTF8.GetString(ProtectedData.Unprotect(Convert.FromBase64String(value.Substring(6)), null, DataProtectionScope.CurrentUser)); } catch { plain = ""; Log.W("mot de passe OBS illisible (autre compte ou autre PC) : à ressaisir"); } }
+                else plain = value;
+            }
+        }
+        public ObsCfg() { Host = "localhost"; Port = 4455; }
     }
 
     static class ObsClient
@@ -57,7 +71,7 @@ namespace ElgatoLink
                     w.ConnectAsync(new Uri("ws://" + cfg.Host + ":" + cfg.Port), cts.Token).Wait();
                     var hello = Recv(w); var d = Sub(hello, "d"); var auth = Sub(d, "authentication");
                     var ident = new Dictionary<string, object> { { "rpcVersion", 1 }, { "eventSubscriptions", 4 | 8 | 64 | 128 } };
-                    if (auth != null) ident["authentication"] = Auth(cfg.Password ?? "", Str(auth, "salt"), Str(auth, "challenge"));
+                    if (auth != null) ident["authentication"] = Auth(cfg.Plain ?? "", Str(auth, "salt"), Str(auth, "challenge"));
                     Send(w, new Dictionary<string, object> { { "op", 1 }, { "d", ident } });
                     var idd = Recv(w); if (Int(idd, "op") != 2) throw new Exception("authentification refusee");
                     Connected = true; LastError = ""; Raise();

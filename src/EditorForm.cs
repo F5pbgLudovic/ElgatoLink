@@ -505,13 +505,13 @@ namespace ElgatoLink
             var o = cfg.Obs ?? new ObsCfg();
             Controls.Add(UI.Lbl("Adresse", 14, 16, 90)); var host = new TextBox { Left = 110, Top = 14, Width = 160, Text = o.Host }; Controls.Add(host);
             Controls.Add(UI.Lbl("Port", 14, 46, 90)); var port = new NumericUpDown { Left = 110, Top = 44, Width = 80, Minimum = 1, Maximum = 65535, Value = Math.Max(1, Math.Min(65535, o.Port)) }; Controls.Add(port);
-            Controls.Add(UI.Lbl("Mot de passe", 14, 76, 90)); var pw = new TextBox { Left = 110, Top = 74, Width = 160, UseSystemPasswordChar = true, Text = o.Password }; Controls.Add(pw);
+            Controls.Add(UI.Lbl("Mot de passe", 14, 76, 90)); var pw = new TextBox { Left = 110, Top = 74, Width = 160, UseSystemPasswordChar = true, Text = o.Plain }; Controls.Add(pw);
             var info = new Label { Left = 14, Top = 108, Width = 400, Height = 44, ForeColor = UI.Dim, Text = "OBS 28 ou plus : Outils > Réglages du serveur WebSocket > Activer le serveur (port 4455 par défaut). Le mot de passe est enregistré en clair dans la configuration d'ElgatoLink (sur votre compte Windows)." }; Controls.Add(info);
             var st = new Label { Left = 14, Top = 158, Width = 400, ForeColor = Color.FromArgb(232, 232, 232), Text = ObsClient.Connected ? "● OBS connecté" : "● OBS non connecté" }; Controls.Add(st);
             var test = new Button { Text = "Enregistrer et tester", Left = 14, Top = 184, Width = 150, Height = 28 }; var close = new Button { Text = "Fermer", Left = 330, Top = 184, Width = 80, Height = 28, DialogResult = DialogResult.OK };
             var tm = new Timer { Interval = 400 }; int n = 0;
             tm.Tick += (s, e) => { n++; if (ObsClient.Connected) { st.Text = "● OBS connecté"; tm.Stop(); } else if (n > 12) { st.Text = "● Non connecté" + (string.IsNullOrEmpty(ObsClient.LastError) ? "" : " : " + ObsClient.LastError); tm.Stop(); } };
-            test.Click += (s, e) => { cfg.Obs = new ObsCfg { Host = host.Text.Trim(), Port = (int)port.Value, Password = pw.Text }; cfg.Save(); ObsClient.EnsureStarted(); ObsClient.Reconfigure(); st.Text = "Connexion…"; n = 0; tm.Start(); };
+            test.Click += (s, e) => { cfg.Obs = new ObsCfg { Host = host.Text.Trim(), Port = (int)port.Value, Plain = pw.Text }; cfg.Save(); ObsClient.EnsureStarted(); ObsClient.Reconfigure(); st.Text = "Connexion…"; n = 0; tm.Start(); };
             Controls.AddRange(new Control[] { test, close }); AcceptButton = close; UI.Dark(this); FormClosed += (s, e) => tm.Dispose();
         }
     }

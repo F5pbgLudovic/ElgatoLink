@@ -15,7 +15,7 @@ namespace ElgatoLink
         {
             Directory.CreateDirectory(outDir); var log = new System.Text.StringBuilder();
             var ctx = new WindowsFormsSynchronizationContext(); SynchronizationContext.SetSynchronizationContext(ctx); ObsClient.Init(ctx);
-            ObsClient.TestCfg = new ObsCfg { Host = "127.0.0.1", Port = 14455, Password = "secret123" };
+            ObsClient.TestCfg = new ObsCfg { Host = "127.0.0.1", Port = 14455, Plain = "secret123" };
             var hl = new System.Net.HttpListener(); hl.Prefixes.Add("http://127.0.0.1:14455/"); hl.Start();
             var js = new System.Web.Script.Serialization.JavaScriptSerializer();
             var th = new Thread(() =>
