@@ -3,7 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Drawing.Text;
+using System.Runtime.InteropServices;
 using System.IO;
 
 namespace ElgatoLink
@@ -19,14 +21,58 @@ namespace ElgatoLink
             return def;
         }
 
+        // icone haute definition (jusqu'a 256 px, canal alpha) par l'interface du shell ; sert aussi aux applications du Store (shell:AppsFolder\...)
+        [StructLayout(LayoutKind.Sequential)] struct SZ { public int cx, cy; }
+        [StructLayout(LayoutKind.Sequential)] struct BMP { public int bmType, bmWidth, bmHeight, bmWidthBytes; public short bmPlanes, bmBitsPixel; public IntPtr bmBits; }
+        [ComImport, Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        interface IShellItemImageFactory { [PreserveSig] int GetImage(SZ size, int flags, out IntPtr hbm); }
+        [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)] static extern void SHCreateItemFromParsingName(string path, IntPtr pbc, ref Guid riid, out IShellItemImageFactory ppv);
+        [DllImport("gdi32.dll")] static extern int GetObject(IntPtr h, int cb, ref BMP bm);
+        [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr h);
+
+        static Bitmap ShellIcon(string path)
+        {
+            try
+            {
+                var iid = new Guid("bcc18b79-ba16-442f-80c4-8a59c30c463b"); IShellItemImageFactory f;
+                SHCreateItemFromParsingName(path, IntPtr.Zero, ref iid, out f);
+                IntPtr hb; if (f.GetImage(new SZ { cx = 256, cy = 256 }, (path.StartsWith("shell:", StringComparison.OrdinalIgnoreCase) ? 0x1 : 0x4 | 0x1), out hb) != 0 || hb == IntPtr.Zero) return null;
+                try
+                {
+                    var bm = new BMP(); GetObject(hb, Marshal.SizeOf(typeof(BMP)), ref bm);
+                    if (bm.bmBits == IntPtr.Zero || bm.bmBitsPixel != 32) { using (var t = Image.FromHbitmap(hb)) return new Bitmap(t); }
+                    using (var t = new Bitmap(bm.bmWidth, bm.bmHeight, bm.bmWidthBytes, PixelFormat.Format32bppPArgb, bm.bmBits)) return new Bitmap(t);
+                }
+                finally { DeleteObject(hb); }
+            }
+            catch { return null; }
+        }
+
+        // Update.exe (Discord, Slack, Teams classique...) : l'icone est celle de l'application installee a cote
+        static string RealExe(string p)
+        {
+            try
+            {
+                if (!p.EndsWith("Update.exe", StringComparison.OrdinalIgnoreCase) || !File.Exists(p)) return p;
+                string dir = Path.GetDirectoryName(p), name = Path.GetFileName(dir) + ".exe";
+                string best = null;
+                foreach (var d in Directory.GetDirectories(dir, "app-*")) { var e = Path.Combine(d, name); if (File.Exists(e) && (best == null || string.CompareOrdinal(e, best) > 0)) best = e; }
+                return best ?? p;
+            }
+            catch { return p; }
+        }
+
         static Bitmap AppIcon(KeyCfg k)
         {
-            foreach (var p in new[] { k.Exec, k.Path })
+            var cand = new[] { k.Exec, k.Path };
+            foreach (var p0 in cand)
             {
-                if (string.IsNullOrEmpty(p) || p.StartsWith("shell:") || !p.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) continue;
+                if (string.IsNullOrEmpty(p0)) continue;
+                string p = RealExe(p0);
                 Bitmap b;
                 if (icons.TryGetValue(p, out b)) { if (b != null) return b; continue; }
-                try { using (var ic = Icon.ExtractAssociatedIcon(p)) b = ic.ToBitmap(); } catch { b = null; }
+                b = ShellIcon(p);
+                if (b == null && p.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) { try { using (var ic = Icon.ExtractAssociatedIcon(p)) b = ic.ToBitmap(); } catch { b = null; } }
                 icons[p] = b; if (b != null) return b;
             }
             return null;
@@ -77,8 +123,13 @@ namespace ElgatoLink
                 if (im != null) g.DrawImage(im, 0, 0, Deck.Px, Deck.Px);
                 else
                 {
-                    var ic = k.Type == "app" ? AppIcon(k) : null;
-                    if (ic != null) g.DrawImage(ic, 24, 10, 48, 48);
+                    var ic = (k.Type == "app" || k.Type == "open") ? AppIcon(k) : null;
+                    if (ic != null)
+                    {
+                        bool tt = k.ShowTitle && !string.IsNullOrEmpty(k.Title); int sz = tt ? 64 : 84, y = tt ? 3 : 6;
+                        if (tt && k.Align == "top") y = 28; else if (tt && k.Align == "middle") { sz = 56; y = 20; }
+                        g.DrawImage(ic, (Deck.Px - sz) / 2, y, sz, sz);
+                    }
                     else Glyph(g, k);
                 }
                 if (k.ShowTitle && !string.IsNullOrEmpty(k.Title)) Title(g, k);
