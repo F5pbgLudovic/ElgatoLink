@@ -46,6 +46,8 @@ namespace ElgatoLink
             if (args.Length >= 2 && args[0] == "--test-direct")
             {
                 lock (ObsClient.TargetOn) ObsClient.TargetOn.Add("42");
+                ObsClient.Recording = args.Length > 2; var kr = new KeyCfg { Type = "obs", Path = "record", Title = "REC", ShowTitle = true, Align = "bottom", TitleColor = "#ffffff", FontSize = 12 };
+                using (var f = (ObsKey)ObsKey.Create(kr, null)) f.Frame().Save(args[1].Replace(".png", args.Length > 2 ? "-rec.png" : "-idle.png"));
                 var kk = new KeyCfg { Type = "obs", Path = "target", Args = "42", Title = "Direct\nKick", ShowTitle = true, Align = "bottom", TitleColor = "#ffffff", FontSize = 12 };
                 using (var f = (ObsKey)ObsKey.Create(kk, null)) f.Frame().Save(args[1]); return;
             }

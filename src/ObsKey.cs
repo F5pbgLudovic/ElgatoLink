@@ -22,8 +22,10 @@ namespace ElgatoLink
         readonly KeyCfg key; readonly Controller ctl; bool dead;
         public static ILiveKey Create(KeyCfg k, Controller c) { return new ObsKey(k, c); }
 
-        ObsKey(KeyCfg k, Controller c) { key = k; ctl = c; ObsClient.EnsureStarted(); ObsClient.Changed += OnChanged; Query(); }
-        public void Dispose() { dead = true; ObsClient.Changed -= OnChanged; }
+        ObsKey(KeyCfg k, Controller c) { key = k; ctl = c; ObsClient.EnsureStarted(); ObsClient.Changed += OnChanged; Query();
+            if (k.Path == "record") blinkTimer = new System.Threading.Timer(_ => { if (!dead && ObsClient.Recording && !ObsClient.RecPaused && ctl != null) ctl.Invalidate(key); }, null, 500, 500); }
+        System.Threading.Timer blinkTimer;
+        public void Dispose() { dead = true; if (blinkTimer != null) blinkTimer.Dispose(); ObsClient.Changed -= OnChanged; }
 
         bool queried;
         void OnChanged() { if (dead) return; if (!ObsClient.Connected) queried = false; else if (!queried) { queried = true; Query(); } ctl.Invalidate(key); }
@@ -54,7 +56,7 @@ namespace ElgatoLink
                 switch (key.Path)
                 {
                     case "scene": on = ObsClient.Connected && ObsClient.Scene == key.Args; break;
-                    case "record": alert = ObsClient.Recording && !ObsClient.RecPaused; warn = ObsClient.Recording && ObsClient.RecPaused; tag = alert ? "REC" : warn ? "PAUSE" : null; break;
+                    case "record": alert = ObsClient.Recording && !ObsClient.RecPaused; warn = ObsClient.Recording && ObsClient.RecPaused; tag = warn ? "PAUSE" : null; break;
                     case "recordpause": warn = ObsClient.RecPaused; break;
                     case "target": { lock (ObsClient.TargetOn) alert = ObsClient.TargetOn.Contains(key.Args ?? ""); tag = alert ? "LIVE" : null; break; }
                     case "stream": alert = ObsClient.Streaming; tag = alert ? "LIVE" : null; break;
@@ -63,7 +65,8 @@ namespace ElgatoLink
                     case "mute": { bool m; lock (ObsClient.Muted) muted = ObsClient.Muted.TryGetValue(key.Args ?? "", out m) && m; alert = muted; break; }
                     case "sceneitem": { bool v; lock (ObsClient.ItemOn) dim = ObsClient.ItemOn.TryGetValue(key.Args ?? "", out v) && !v; on = !dim && ObsClient.Connected; break; }
                 }
-                bool direct = key.Path == "stream" || key.Path == "target";
+                bool direct = key.Path == "stream" || key.Path == "target", rec = key.Path == "record";
+                if (rec && im == null) g.Clear(Color.Black);   // REC : fond noir, bouton gris au repos, rouge clignotant en enregistrement
                 if (direct && im == null) g.Clear(alert ? Color.FromArgb(238, 16, 16) : Color.Black);   // direct en cours : fond rouge vif, sinon noir
                 if (im == null)
                 {
@@ -74,7 +77,7 @@ namespace ElgatoLink
                 }
                 if (!string.IsNullOrEmpty(key.Title) && key.ShowTitle) KeyRender.DrawTitle(g, key);
                 if (dim) using (var b = new SolidBrush(Color.FromArgb(120, 0, 0, 0))) g.FillRectangle(b, 0, 0, Deck.Px, Deck.Px);
-                Color? border = direct ? (Color?)null : alert ? Red : warn ? Orange : on ? Green : (Color?)null;
+                Color? border = direct || rec ? (Color?)null : alert ? Red : warn ? Orange : on ? Green : (Color?)null;
                 if (border != null) using (var p = new Pen(border.Value, 5)) g.DrawRectangle(p, 2, 2, Deck.Px - 5, Deck.Px - 5);
                 if (tag != null) using (var f = new Font("Segoe UI", 12, FontStyle.Bold, GraphicsUnit.Pixel)) { g.FillRectangle(direct ? Brushes.White : new SolidBrush(alert ? Red : Orange), 8, 8, 44, 17); g.DrawString(tag, f, direct ? new SolidBrush(Color.FromArgb(200, 0, 0)) : Brushes.White, 11, 9); }
                 if (!ObsClient.Connected) using (var b = new SolidBrush(Color.FromArgb(150, 150, 150))) g.FillEllipse(b, Deck.Px - 14, 6, 8, 8);
@@ -129,7 +132,11 @@ namespace ElgatoLink
             float cx = 48, cy = 36;
             switch (kind)
             {
-                case "record": g.FillEllipse(new SolidBrush(active ? Color.FromArgb(255, 59, 48) : Color.FromArgb(235, 80, 80)), cx - 22, cy - 22, 44, 44); g.DrawEllipse(pen, cx - 26, cy - 26, 52, 52); break;
+                case "record":
+                    {
+                        Color fill = !active ? Color.FromArgb(128, 128, 134) : ObsClient.RecPaused ? Color.FromArgb(255, 165, 0) : ((Environment.TickCount / 500) % 2 == 0 ? Color.FromArgb(255, 30, 30) : Color.FromArgb(110, 8, 8));
+                        g.FillEllipse(new SolidBrush(fill), cx - 22, cy - 22, 44, 44); g.DrawEllipse(pen, cx - 26, cy - 26, 52, 52); break;
+                    }
                 case "recordpause": g.FillRectangle(wb, cx - 17, cy - 21, 12, 42); g.FillRectangle(wb, cx + 5, cy - 21, 12, 42); break;
                 case "twitch":
                     using (var gp = new GraphicsPath()) { gp.AddPolygon(new[] { new PointF(cx - 22, cy - 24), new PointF(cx + 24, cy - 24), new PointF(cx + 24, cy + 8), new PointF(cx + 10, cy + 22), new PointF(cx + 2, cy + 22), new PointF(cx - 8, cy + 22), new PointF(cx - 8, cy + 14), new PointF(cx - 22, cy + 14) }); g.DrawPath(pen, gp); }
