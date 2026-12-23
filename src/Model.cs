@@ -60,6 +60,8 @@ namespace ElgatoLink
         public int Brightness { get; set; }
         public bool Autostart { get; set; }
         public string Lang { get; set; }
+        public string LastPage { get; set; }
+        public ObsCfg Obs { get; set; }
         public Config() { Pages = new List<PageCfg>(); Brightness = 60; Lang = "fr"; }
 
         public static string Dir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "ElgatoLink"); } }
@@ -81,14 +83,17 @@ namespace ElgatoLink
             catch (Exception e) { Log.W("config illisible : " + e.Message); }
             return null;
         }
+        public static bool NoSave;
         public void Save()
         {
+            if (NoSave) return;
             Directory.CreateDirectory(Dir);
             var s = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
             var tmp = File_ + ".tmp";
             File.WriteAllText(tmp, s.Serialize(this), new UTF8Encoding(false));
             if (File.Exists(File_)) File.Replace(tmp, File_, File_ + ".bak"); else File.Move(tmp, File_);
         }
+        public static void FixKeys(PageCfg p) { if (p.Keys == null || p.Keys.Length != Deck.Keys) { var k = new KeyCfg[Deck.Keys]; if (p.Keys != null) Array.Copy(p.Keys, k, Math.Min(k.Length, p.Keys.Length)); p.Keys = k; } }
         public PageCfg Find(string id) { return Pages.Find(p => p.Id == id); }
         public List<PageCfg> Roots() { return Pages.FindAll(p => !p.Folder); }
     }
@@ -112,3 +117,4 @@ namespace ElgatoLink
         }
     }
 }
+

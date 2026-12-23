@@ -19,6 +19,10 @@ Application Windows **légère** pour piloter un **Stream Deck XL** (8 × 4 touc
 ![écrans](docs/ecrans-principaux.png)
 ![alerte](docs/ecrans-alerte.png)
 
+## OBS Studio
+
+Touches OBS (scène, REC, pause, direct, caméra virtuelle, replay, muet d'une source, source visible, transition, raccourci) via le serveur WebSocket d'OBS (Outils > Réglages du serveur WebSocket), réglé dans « Réglages OBS… ». Éditeur : Suppr, Ctrl+Z / Ctrl+Y, Ctrl+C / Ctrl+V.
+
 ## Utilisation
 
 1. **Fermez l'application Stream Deck d'Elgato** (une seule application peut piloter la touche à la fois).
@@ -66,6 +70,10 @@ A **lightweight** Windows application to drive a **Stream Deck XL** (8 × 4 keys
 - **Weather key** (from [StreamDeckMeteo](https://github.com/F5pbgLudovic/StreamDeckMeteo)): temperature, gusts, pressure, **wind** and **storm** alerts (full-size alert screen, blinking yellow frame, a press silences the alert for 1 h), 6 detail screens, auto loop on long press. 28 forecast sources. Data by [Open-Meteo](https://open-meteo.com) (CC BY 4.0).
 - **Device info**: model, serial number and **firmware version**. Firmware updates are deliberately **not** done by ElgatoLink (undocumented protocol, risk of bricking the device): the button opens Elgato's app for that.
 - Start with Windows (checkbox in the editor).
+
+## OBS Studio
+
+OBS keys (scene, record, pause, stream, virtual camera, replay, mute, source visibility, transition, hotkey) through OBS's WebSocket server (Tools > WebSocket Server Settings), configured in "OBS settings…". Editor: Delete, Ctrl+Z / Ctrl+Y, Ctrl+C / Ctrl+V.
 
 ## Usage
 

@@ -22,12 +22,26 @@ namespace ElgatoLink
 
         public Controller(Config c, SynchronizationContext ctx)
         {
-            Cfg = c; ui = ctx;
+            Cfg = c; ui = ctx; RestoreLast();
             Deck.KeyChanged += (k, d) => ui.Post(_ => OnKey(k, d), null);
             Deck.Connection += ok => ui.Post(_ => { if (ok) { Log.W("Stream Deck connecte : " + Deck.Model + " micrologiciel " + Deck.Firmware + " serie " + Deck.Serial); Deck.SetBrightness(Cfg.Brightness); asleep = false; Array.Clear(sent, 0, sent.Length); Redraw(); } else Log.W("Stream Deck deconnecte"); }, null);
         }
 
         public void Start() { Deck.Start(); }
+
+        // retrouve la page affichee a la fermeture precedente
+        void RestoreLast()
+        {
+            Stack.Clear(); RootIdx = 0;
+            var p = string.IsNullOrEmpty(Cfg.LastPage) ? null : Cfg.Find(Cfg.LastPage);
+            if (p == null) return;
+            if (p.Folder) Stack.Add(p.Id); else RootIdx = Math.Max(0, Cfg.Roots().IndexOf(p));
+        }
+        void RememberPage()
+        {
+            var p = Current; if (p == null || Cfg.LastPage == p.Id) return;
+            Cfg.LastPage = p.Id; try { Cfg.Save(); } catch { }
+        }
 
         public PageCfg Current
         {
@@ -42,7 +56,7 @@ namespace ElgatoLink
 
         public void SetConfig(Config c)
         {
-            DisposeLive(); Cfg = c; Stack.Clear(); RootIdx = 0; Array.Clear(sent, 0, sent.Length); KeyRender.ForgetImages(); Redraw();
+            DisposeLive(); Cfg = c; RestoreLast(); Array.Clear(sent, 0, sent.Length); KeyRender.ForgetImages(); Redraw();
         }
 
         void DisposeLive() { foreach (var l in live.Values) l.Dispose(); live.Clear(); }
@@ -54,12 +68,15 @@ namespace ElgatoLink
             return l;
         }
 
-        public void Redraw() { Array.Clear(sent, 0, sent.Length); for (int i = 0; i < Deck.Keys; i++) DrawKey(i); var h = Changed; if (h != null) h(); }
+        public void Redraw() { RememberPage(); Array.Clear(sent, 0, sent.Length); for (int i = 0; i < Deck.Keys; i++) DrawKey(i); var h = Changed; if (h != null) h(); }
         public void Refresh() { DisposeLive(); KeyRender.ForgetImages(); Redraw(); }
+
+        public void Post(Action a) { ui.Post(_ => a(), null); }
+        public static bool IsLive(KeyCfg k) { return k != null && (k.Type == "weather" || k.Type == "obs"); }
 
         public Bitmap Preview(KeyCfg k)
         {
-            if (k != null && k.Type == "weather") { var l = Live(k); if (l != null) return l.Frame(); }
+            if (IsLive(k)) { var l = Live(k); if (l != null) return l.Frame(); }
             return KeyRender.Render(k, false);
         }
 
@@ -72,7 +89,7 @@ namespace ElgatoLink
             Bitmap bmp = null;
             try
             {
-                bmp = (k != null && k.Type == "weather") ? Live(k) != null ? Live(k).Frame() : KeyRender.Render(k, false) : KeyRender.Render(k, false);
+                bmp = IsLive(k) ? Live(k) != null ? Live(k).Frame() : KeyRender.Render(k, false) : KeyRender.Render(k, false);
                 var j = Deck.Jpeg(bmp);
                 var old = sent[i];
                 if (old != null && old.Length == j.Length && Same(old, j)) return;
@@ -93,7 +110,7 @@ namespace ElgatoLink
             var p = Current; if (p == null) return;
             if (asleep) { if (down) { asleep = false; Deck.SetBrightness(Cfg.Brightness); Redraw(); } return; }
             var k = p.Keys[i]; if (k == null) return;
-            if (k.Type == "weather")
+            if (IsLive(k))
             {
                 if (down) downAt[i] = Environment.TickCount; else { var l = Live(k); if (l != null) l.KeyUp(Environment.TickCount - downAt[i]); }
                 return;

@@ -26,5 +26,11 @@ App Windows C# (.NET Framework 4.8, un seul exe, `csc` de Windows via `build.ps1
 - Ne pas appeler l'URL `discovery.elgato.com/vsd2/...` (renvoie les adresses du réseau local). Pas de point public pour la dernière version du micrologiciel trouvé ; la mise à jour du micrologiciel est volontairement laissée à l'application Elgato.
 - Captures du README : ne pas montrer la commune de l'utilisateur ni ses applications.
 
+## Ajouts du 2026-12-23 (version toujours V1.00)
+- OBS Studio : src\ObsClient.cs (obs-websocket 5, auth SHA256, reconnexion 5 s) + src\ObsKey.cs (icônes par catégorie, états vert/rouge/orange). Réglages OBS… dans l'éditeur. Essai : `ElgatoLink.exe --test-obs <dossier>` (faux serveur local). Essayé en réel : les touches fonctionnent (confirmé par l'utilisateur). Page 4 = 30 touches OBS (coins bas = précédent/suivant).
+- Éditeur : Suppr, Ctrl+Z/Ctrl+Y, Ctrl+C/V ; suit la page affichée sur le deck ; ElgatoLink rouvre la dernière page (Cfg.LastPage).
+- Piège : Frame() ne doit jamais interroger OBS (boucle Raise → redessin → requête).
+- Piège : modifier config.json seulement ElgatoLink fermé ; l'utilisateur réorganise ses touches lui-même, relire avant d'éditer ; édits multilignes avec Python.
+
 ## Idées pour la suite
 Profils multiples / selon l'application active, glisser-déposer d'un .exe dans la grille, icône du `.exe` Windows Store, mise à jour automatique d'ElgatoLink par GitHub, appuis longs configurables.

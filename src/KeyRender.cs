@@ -85,6 +85,7 @@ namespace ElgatoLink
             }
         }
 
+        public static void DrawTitle(Graphics g, KeyCfg k) { Title(g, k); }
         static void Title(Graphics g, KeyCfg k)
         {
             var lines = k.Title.Replace("\r", "").Split('\n');

@@ -20,6 +20,7 @@ namespace ElgatoLink
         {
             if (args.Length >= 2 && args[0] == "--apercu") { Application.EnableVisualStyles(); Apercu.Run(args[1]); return; }
             if (args.Length >= 2 && args[0] == "--apercu-editeur") { Application.EnableVisualStyles(); Apercu.Editor(args[1]); return; }
+            if (args.Length >= 2 && args[0] == "--test-obs") { Application.EnableVisualStyles(); Apercu.TestObs(args[1]); return; }
             bool created;
             using (var mx = new Mutex(true, "ElgatoLink-F5PBG-single", out created))
             {
@@ -37,7 +38,7 @@ namespace ElgatoLink
                 bool wantEditor = args.Contains("--editeur") || args.Contains("--editor");
                 var ctx = new WindowsFormsSynchronizationContext(); SynchronizationContext.SetSynchronizationContext(ctx);
                 Ctl = new Controller(cfg, ctx);
-                Ctl.LiveFactory = (k, c) => WeatherKey.Create(k, c);
+                Ctl.LiveFactory = Live.Create; ObsClient.Init(ctx);
                 tray = new NotifyIcon { Icon = MakeIcon(), Text = "ElgatoLink " + Version, Visible = true };
                 var menu = new ContextMenuStrip();
                 menu.Items.Add("Ouvrir l'éditeur", null, (s, e) => OpenEditor());
@@ -48,7 +49,7 @@ namespace ElgatoLink
                 Ctl.Start();
                 if (wantEditor) OpenEditor();
                 Application.Run();
-                Ctl.Dispose(); tray.Dispose();
+                ObsClient.Shutdown(); Ctl.Dispose(); tray.Dispose();
             }
         }
 

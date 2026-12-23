@@ -12,7 +12,7 @@ namespace ElgatoLink
         const string ElgatoExe = @"C:\Program Files\Elgato\StreamDeck\StreamDeck.exe";
         public DeviceForm(Controller c)
         {
-            Text = "La touche Stream Deck"; Width = 520; Height = 330; StartPosition = FormStartPosition.CenterParent; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false; Font = new Font("Segoe UI", 9);
+            Text = "Stream Deck : version du micrologiciel"; Width = 520; Height = 330; StartPosition = FormStartPosition.CenterParent; FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false; Font = new Font("Segoe UI", 9);
             var d = c.Deck; int y = 14;
             Action<string, string> row = (a, b) => { Controls.Add(UI.Lbl(a, 14, y, 130)); Controls.Add(new Label { Left = 150, Top = y + 3, Width = 340, Text = b, ForeColor = Color.FromArgb(232, 232, 232) }); y += 26; };
             row("État", d.Connected ? "connectée" : "non détectée");
