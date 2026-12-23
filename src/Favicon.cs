@@ -85,7 +85,7 @@ namespace ElgatoLink
         // renvoie du texte (page HTML) ou des octets (image) selon le type
         static object Fetch(Uri u)
         {
-            ServicePointManager.SecurityProtocol |= (SecurityProtocolType)(3072 | 768);
+            ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
             var rq = (HttpWebRequest)WebRequest.Create(u); rq.UserAgent = "Mozilla/5.0 ElgatoLink"; rq.Timeout = 10000; rq.AllowAutoRedirect = true;
             using (var rs = (HttpWebResponse)rq.GetResponse())
             using (var st = rs.GetResponseStream())
