@@ -123,7 +123,7 @@ namespace ElgatoLink
                 if (im != null) g.DrawImage(im, 0, 0, Deck.Px, Deck.Px);
                 else
                 {
-                    var ic = (k.Type == "app" || k.Type == "open") ? AppIcon(k) : null;
+                    var ic = (k.Type == "app" || k.Type == "open") ? AppIcon(k) : k.Type == "website" ? Favicon.Get(k.Path) : null;
                     if (ic != null)
                     {
                         bool tt = k.ShowTitle && !string.IsNullOrEmpty(k.Title); int sz = tt ? 64 : 84, y = tt ? 3 : 6;

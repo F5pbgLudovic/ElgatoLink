@@ -21,6 +21,14 @@ namespace ElgatoLink
             if (args.Length >= 2 && args[0] == "--apercu") { Application.EnableVisualStyles(); Apercu.Run(args[1]); return; }
             if (args.Length >= 2 && args[0] == "--apercu-editeur") { Application.EnableVisualStyles(); Apercu.Editor(args[1]); return; }
             if (args.Length >= 2 && args[0] == "--test-obs") { Application.EnableVisualStyles(); Apercu.TestObs(args[1]); return; }
+            if (args.Length >= 2 && args[0] == "--test-favicon")
+            {
+                string[] us = { "https://github.com", "https://www.qrz.com", "https://www.wikipedia.org", "https://f5pbg.invalid" }; var bm = new System.Drawing.Bitmap(96 * us.Length, 96);
+                var end = DateTime.Now.AddSeconds(15); int got = 0;
+                while (DateTime.Now < end && got < 3) { got = 0; foreach (var u in us) if (Favicon.Get(u) != null) got++; System.Threading.Thread.Sleep(300); }
+                using (var g = System.Drawing.Graphics.FromImage(bm)) { g.Clear(System.Drawing.Color.Black); for (int i = 0; i < us.Length; i++) { var f = Favicon.Get(us[i]); if (f != null) g.DrawImage(f, i * 96 + 8, 8, 80, 80); } }
+                bm.Save(args[1]); return;
+            }
             bool created;
             using (var mx = new Mutex(true, "ElgatoLink-F5PBG-single", out created))
             {

@@ -27,7 +27,7 @@ namespace ElgatoLink
             Deck.Connection += ok => ui.Post(_ => { if (ok) { Log.W("Stream Deck connecte : " + Deck.Model + " micrologiciel " + Deck.Firmware + " serie " + Deck.Serial); Deck.SetBrightness(Cfg.Brightness); asleep = false; Array.Clear(sent, 0, sent.Length); Redraw(); } else Log.W("Stream Deck deconnecte"); }, null);
         }
 
-        public void Start() { Deck.Start(); }
+        public void Start() { Favicon.Ready = () => ui.Post(_ => Redraw(), null); Deck.Start(); }
 
         // retrouve la page affichee a la fermeture precedente
         void RestoreLast()
