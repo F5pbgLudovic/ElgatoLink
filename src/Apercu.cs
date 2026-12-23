@@ -68,6 +68,7 @@ namespace ElgatoLink
             K[5] = obs("savereplay", "", "Sauver\nreplay"); K[6] = obs("transition", "", "Transition"); K[7] = obs("replay", "", "Replay");
             K[8] = obs("record", "", "REC"); K[9] = obs("stream", "", "Direct\nTwitch"); K[10] = obs("target", "yt", "Direct\nYouTube"); K[11] = obs("target", "kick", "Direct\nKick"); K[12] = obs("target", "fb", "Direct\nFacebook"); K[13] = obs("vcam", "", "Caméra\nvirtuelle");
             int j = 14; foreach (var sc in new[] { "Caméra", "Jeu", "Écran", "Tablette", "Web", "Pause", "Intro", "Fin", "Écran + cam", "Cinéma" }) K[j++] = obs("scene", sc, sc);
+            K[26] = new KeyCfg { Type = "weather", Title = "", Weather = new WeatherCfg { Set = true, Lat = 48.85, Lon = 2.35, Place = "Exemple" } };
             K[24] = new KeyCfg { Type = "prev", Title = "" }; K[31] = new KeyCfg { Type = "next", Title = "" };
             K[25] = new KeyCfg { Type = "hotkey", Title = "Emotes", Hotkeys = new List<Hotkey> { new Hotkey { Ctrl = true, Vk = 0x45 } } };
             var p2 = new PageCfg { Id = "demo2", Name = "Bureau" }; var L = p2.Keys;
@@ -85,6 +86,8 @@ namespace ElgatoLink
             Thread.Sleep(1500); Application.DoEvents();
             ObsClient.Streaming = true; ObsClient.Recording = true; ObsClient.Scene = "Jeu"; lock (ObsClient.TargetOn) ObsClient.TargetOn.Add("yt");
             int q = 0;
+            var wl = (WeatherKey)ctl.Preview2(pg.Keys[26]); var wend = DateTime.Now.AddSeconds(20);
+            while (DateTime.Now < wend && !wl.HasData) { Application.DoEvents(); Thread.Sleep(100); }
             foreach (var p in cfg.Pages)
             {
                 q++;
