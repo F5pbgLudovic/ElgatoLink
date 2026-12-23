@@ -66,7 +66,7 @@ namespace ElgatoLink
                 var menu = new ContextMenuStrip();
                 menu.Items.Add("Ouvrir l'éditeur", null, (s, e) => OpenEditor());
                 menu.Items.Add("Quitter", null, (s, e) => { tray.Visible = false; Application.Exit(); });
-                tray.ContextMenuStrip = menu; tray.DoubleClick += (s, e) => OpenEditor();
+                tray.ContextMenuStrip = menu; tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) OpenEditor(); };
                 if (Process.GetProcessesByName("StreamDeck").Length > 0)
                     tray.ShowBalloonTip(8000, "ElgatoLink", "L'application Stream Deck d'Elgato est ouverte : fermez-la pour qu'ElgatoLink pilote la touche.", ToolTipIcon.Warning);
                 Ctl.Start();
