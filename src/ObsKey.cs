@@ -79,7 +79,7 @@ namespace ElgatoLink
                 if (dim) using (var b = new SolidBrush(Color.FromArgb(120, 0, 0, 0))) g.FillRectangle(b, 0, 0, Deck.Px, Deck.Px);
                 Color? border = direct || rec ? (Color?)null : alert ? Red : warn ? Orange : on ? Green : (Color?)null;
                 if (border != null) using (var p = new Pen(border.Value, 5)) g.DrawRectangle(p, 2, 2, Deck.Px - 5, Deck.Px - 5);
-                if (tag != null) using (var f = new Font("Segoe UI", 12, FontStyle.Bold, GraphicsUnit.Pixel)) { g.FillRectangle(direct ? Brushes.White : new SolidBrush(alert ? Red : Orange), 8, 8, 44, 17); g.DrawString(tag, f, direct ? new SolidBrush(Color.FromArgb(200, 0, 0)) : Brushes.White, 11, 9); }
+                if (tag != null) using (var f = new Font("Segoe UI", direct ? 10 : 12, FontStyle.Bold, GraphicsUnit.Pixel)) { g.FillRectangle(direct ? Brushes.White : new SolidBrush(alert ? Red : Orange), direct ? 4 : 8, direct ? 4 : 8, direct ? 32 : 44, direct ? 14 : 17); g.DrawString(tag, f, direct ? new SolidBrush(Color.FromArgb(200, 0, 0)) : Brushes.White, direct ? 6 : 11, direct ? 5 : 9); }
                 if (!ObsClient.Connected) using (var b = new SolidBrush(Color.FromArgb(150, 150, 150))) g.FillEllipse(b, Deck.Px - 14, 6, 8, 8);
             });
         }
@@ -138,13 +138,7 @@ namespace ElgatoLink
                         g.FillEllipse(new SolidBrush(fill), cx - 22, cy - 22, 44, 44); g.DrawEllipse(pen, cx - 26, cy - 26, 52, 52); break;
                     }
                 case "recordpause": g.FillRectangle(wb, cx - 17, cy - 21, 12, 42); g.FillRectangle(wb, cx + 5, cy - 21, 12, 42); break;
-                case "twitch":
-                    using (var gp = new GraphicsPath()) { gp.AddPolygon(new[] { new PointF(cx - 22, cy - 24), new PointF(cx + 24, cy - 24), new PointF(cx + 24, cy + 8), new PointF(cx + 10, cy + 22), new PointF(cx + 2, cy + 22), new PointF(cx - 8, cy + 22), new PointF(cx - 8, cy + 14), new PointF(cx - 22, cy + 14) }); g.DrawPath(pen, gp); }
-                    g.FillRectangle(wb, cx - 8, cy - 14, 5, 16); g.FillRectangle(wb, cx + 7, cy - 14, 5, 16); break;
-                case "yt": using (var gp = new GraphicsPath()) { float rr = 12; var rc = new RectangleF(cx - 28, cy - 19, 56, 38); gp.AddArc(rc.X, rc.Y, rr, rr, 180, 90); gp.AddArc(rc.Right - rr, rc.Y, rr, rr, 270, 90); gp.AddArc(rc.Right - rr, rc.Bottom - rr, rr, rr, 0, 90); gp.AddArc(rc.X, rc.Bottom - rr, rr, rr, 90, 90); gp.CloseFigure(); g.FillPath(wb, gp); }
-                    g.FillPolygon(new SolidBrush(Color.FromArgb(200, 20, 20)), new[] { new PointF(cx - 6, cy - 9), new PointF(cx - 6, cy + 9), new PointF(cx + 10, cy) }); break;
-                case "kick": g.FillRectangle(wb, cx - 18, cy - 24, 12, 48); g.FillPolygon(wb, new[] { new PointF(cx - 6, cy + 2), new PointF(cx + 8, cy - 24), new PointF(cx + 22, cy - 24), new PointF(cx + 6, cy + 2) }); g.FillPolygon(wb, new[] { new PointF(cx - 6, cy - 2), new PointF(cx + 6, cy - 2), new PointF(cx + 22, cy + 24), new PointF(cx + 8, cy + 24) }); break;
-                case "fb": using (var f = new Font("Segoe UI", 66, FontStyle.Bold, GraphicsUnit.Pixel)) { var sz = g.MeasureString("f", f); g.DrawString("f", f, wb, cx - sz.Width / 2 + 2, cy - 38); } break;
+                case "twitch": case "yt": case "kick": case "fb": Logo(g, kind, active); break;
                 case "stream": g.DrawArc(pen, cx - 28, cy - 28, 56, 56, -50, 100); g.DrawArc(pen, cx - 28, cy - 28, 56, 56, 130, 100); g.DrawArc(pen, cx - 16, cy - 16, 32, 32, -50, 100); g.DrawArc(pen, cx - 16, cy - 16, 32, 32, 130, 100); g.FillEllipse(wb, cx - 6, cy - 6, 12, 12); break;
                 case "vcam": g.DrawRectangle(pen, cx - 26, cy - 15, 38, 30); g.FillPolygon(wb, new[] { new PointF(cx + 15, cy), new PointF(cx + 28, cy - 11), new PointF(cx + 28, cy + 11) }); g.DrawLine(pen, cx - 8, cy + 22, cx + 6, cy + 22); break;
                 case "replay": g.DrawArc(pen, cx - 22, cy - 22, 44, 44, -60, 290); g.FillPolygon(wb, new[] { new PointF(cx + 10, cy - 31), new PointF(cx + 25, cy - 15), new PointF(cx + 4, cy - 13) }); g.FillPolygon(wb, new[] { new PointF(cx - 6, cy - 9), new PointF(cx - 6, cy + 9), new PointF(cx + 9, cy) }); break;
@@ -170,6 +164,25 @@ namespace ElgatoLink
                 default: using (var f = new Font("Segoe UI", 28, FontStyle.Bold, GraphicsUnit.Pixel)) g.DrawString("OBS", f, wb, cx - 32, cy - 20); break;
             }
             pen.Dispose();
+        }
+
+        // vrais logos (Simple Icons, CC0) aux vraies couleurs ; en blanc quand le fond est rouge (direct en cours)
+        static readonly Dictionary<string, Bitmap> logos = new Dictionary<string, Bitmap>();
+        static void Logo(Graphics g, string kind, bool live)
+        {
+            string name = "logo-" + (kind == "yt" ? "youtube" : kind == "fb" ? "facebook" : kind) + (live ? "-w" : "-c") + ".png";
+            Bitmap b;
+            lock (logos)
+            {
+                if (!logos.TryGetValue(name, out b))
+                {
+                    try { using (var st = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) using (var im = Image.FromStream(st)) b = new Bitmap(im); } catch { b = null; }
+                    logos[name] = b;
+                }
+            }
+            if (b == null) return;
+            float box = 58, w = box, h = box * b.Height / b.Width; if (b.Width < b.Height) { h = box; w = box * b.Width / b.Height; }
+            float cyL = live ? 41 : 36; g.DrawImage(b, 48 - w / 2 + (live ? 4 : 0), cyL - h / 2, w, h);
         }
 
         static void Cross(Graphics g, bool muted)
