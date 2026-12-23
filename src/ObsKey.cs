@@ -63,6 +63,8 @@ namespace ElgatoLink
                     case "mute": { bool m; lock (ObsClient.Muted) muted = ObsClient.Muted.TryGetValue(key.Args ?? "", out m) && m; alert = muted; break; }
                     case "sceneitem": { bool v; lock (ObsClient.ItemOn) dim = ObsClient.ItemOn.TryGetValue(key.Args ?? "", out v) && !v; on = !dim && ObsClient.Connected; break; }
                 }
+                bool direct = key.Path == "stream" || key.Path == "target";
+                if (direct && im == null) g.Clear(alert ? Color.FromArgb(238, 16, 16) : Color.Black);   // direct en cours : fond rouge vif, sinon noir
                 if (im == null)
                 {
                     var sv = g.Save();
@@ -72,9 +74,9 @@ namespace ElgatoLink
                 }
                 if (!string.IsNullOrEmpty(key.Title) && key.ShowTitle) KeyRender.DrawTitle(g, key);
                 if (dim) using (var b = new SolidBrush(Color.FromArgb(120, 0, 0, 0))) g.FillRectangle(b, 0, 0, Deck.Px, Deck.Px);
-                Color? border = alert ? Red : warn ? Orange : on ? Green : (Color?)null;
+                Color? border = direct ? (Color?)null : alert ? Red : warn ? Orange : on ? Green : (Color?)null;
                 if (border != null) using (var p = new Pen(border.Value, 5)) g.DrawRectangle(p, 2, 2, Deck.Px - 5, Deck.Px - 5);
-                if (tag != null) using (var f = new Font("Segoe UI", 12, FontStyle.Bold, GraphicsUnit.Pixel)) { g.FillRectangle(new SolidBrush(alert ? Red : Orange), 8, 8, 44, 17); g.DrawString(tag, f, Brushes.White, 11, 9); }
+                if (tag != null) using (var f = new Font("Segoe UI", 12, FontStyle.Bold, GraphicsUnit.Pixel)) { g.FillRectangle(direct ? Brushes.White : new SolidBrush(alert ? Red : Orange), 8, 8, 44, 17); g.DrawString(tag, f, direct ? new SolidBrush(Color.FromArgb(200, 0, 0)) : Brushes.White, 11, 9); }
                 if (!ObsClient.Connected) using (var b = new SolidBrush(Color.FromArgb(150, 150, 150))) g.FillEllipse(b, Deck.Px - 14, 6, 8, 8);
             });
         }

@@ -43,6 +43,12 @@ namespace ElgatoLink
                 try { var cx = hl.GetContext(); string body = new System.IO.StreamReader(cx.Request.InputStream).ReadToEnd(); res.AppendLine("http=" + cx.Request.HttpMethod + " " + cx.Request.ContentType + " " + body); cx.Response.StatusCode = 200; cx.Response.Close(); } catch (Exception e) { res.AppendLine("http ECHEC " + e.Message); }
                 System.IO.File.WriteAllText(args[1], res.ToString()); return;
             }
+            if (args.Length >= 2 && args[0] == "--test-direct")
+            {
+                lock (ObsClient.TargetOn) ObsClient.TargetOn.Add("42");
+                var kk = new KeyCfg { Type = "obs", Path = "target", Args = "42", Title = "Direct\nKick", ShowTitle = true, Align = "bottom", TitleColor = "#ffffff", FontSize = 12 };
+                using (var f = (ObsKey)ObsKey.Create(kk, null)) f.Frame().Save(args[1]); return;
+            }
             bool created;
             using (var mx = new Mutex(true, "ElgatoLink-F5PBG-single", out created))
             {
