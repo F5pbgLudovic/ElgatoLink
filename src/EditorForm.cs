@@ -227,7 +227,7 @@ namespace ElgatoLink
         {
             Action<TreeNode, string, string> add = (parent, text, tag) => parent.Nodes.Add(new TreeNode(text) { Tag = tag });
             var sys = new TreeNode("Système");
-            add(sys, "Ouvrir une application", "app"); add(sys, "Ouvrir (fichier / dossier)", "open"); add(sys, "Site web", "website"); add(sys, "Raccourci clavier", "hotkey"); add(sys, "Texte", "text");
+            add(sys, "Ouvrir une application", "app"); add(sys, "Ouvrir (fichier / dossier)", "open"); add(sys, "Site web", "website"); add(sys, "Commande réseau (HTTP / UDP / TCP)", "net"); add(sys, "Raccourci clavier", "hotkey"); add(sys, "Texte", "text");
             var mm = new TreeNode("Multimédia"); for (int i = 0; i < MediaNames.Length; i++) add(mm, MediaNames[i], "media:" + i); sys.Nodes.Add(mm);
             add(sys, "Luminosité +", "brightness:0"); add(sys, "Luminosité −", "brightness:1"); add(sys, "Veille", "sleep");
             var nav = new TreeNode("Navigation"); add(nav, "Page suivante", "next"); add(nav, "Page précédente", "prev"); add(nav, "Dossier", "folder"); add(nav, "Retour au dossier parent", "back");
@@ -256,6 +256,7 @@ namespace ElgatoLink
                 case "app": k.Title = "Application"; break;
                 case "open": k.Title = "Ouvrir"; break;
                 case "website": k.Title = "Site web"; break;
+                case "net": k.Title = "Réseau"; k.Path = "http"; k.Exec = ""; break;
                 case "hotkey": k.Title = "Raccourci"; break;
                 case "text": k.Title = "Texte"; break;
                 case "media": k.Title = MediaNames[Math.Max(0, Math.Min(6, k.Idx))]; break;
@@ -301,6 +302,17 @@ namespace ElgatoLink
                     case "app":
                         y = PathRow(k, "Application", L, F, y, W, true); y = TextRow("Arguments", L, F, y, W, k.Args, v => { k.Args = v; Changed2(); }); break;
                     case "open": y = PathRow(k, "Fichier / dossier", L, F, y, W, false); break;
+                    case "net":
+                        {
+                            props.Controls.Add(UI.Lbl("Protocole", L, y)); var pc = new ComboBox { Left = F, Top = y, Width = 120, DropDownStyle = ComboBoxStyle.DropDownList }; pc.Items.AddRange(new[] { "http", "udp", "tcp" });
+                            pc.SelectedIndex = Math.Max(0, pc.Items.IndexOf(k.Path ?? "http")); pc.SelectedIndexChanged += (s, ev) => { k.Path = (string)pc.SelectedItem; Changed2(); BuildProps(); }; props.Controls.Add(pc); y += 30;
+                            bool http = (k.Path ?? "http") == "http";
+                            y = TextRow(http ? "Adresse (URL)" : "Hôte:port", L, F, y, W, k.Exec, v => { k.Exec = v; Changed2(); });
+                            props.Controls.Add(UI.Lbl(http ? "Contenu (POST)" : "Message", L, y, 110)); var nb = new TextBox { Left = F, Top = y, Width = W, Height = 60, Multiline = true, Text = k.Text }; nb.TextChanged += (s, ev) => { k.Text = nb.Text; Changed2(); }; props.Controls.Add(nb); y += 68;
+                            if (!http) { var en = new CheckBox { Text = "ajouter une fin de ligne (CR LF)", Left = F, Top = y, Width = 260, Checked = k.Enter }; en.CheckedChanged += (s, ev) => { k.Enter = en.Checked; Changed2(); }; props.Controls.Add(en); y += 30; }
+                            else { props.Controls.Add(UI.Hint("Sans contenu : requête GET. Avec contenu : requête POST (JSON si le texte commence par {).", F, y, 480, 30)); y += 34; }
+                            break;
+                        }
                     case "website": y = TextRow("Adresse (URL)", L, F, y, W, k.Path, v => { k.Path = v; Changed2(); }); break;
                     case "text":
                         {
@@ -342,7 +354,7 @@ namespace ElgatoLink
         {
             switch (t)
             {
-                case "app": return "Ouvrir une application"; case "open": return "Ouvrir"; case "website": return "Site web"; case "hotkey": return "Raccourci clavier"; case "text": return "Texte";
+                case "app": return "Ouvrir une application"; case "open": return "Ouvrir"; case "website": return "Site web"; case "net": return "Commande réseau"; case "hotkey": return "Raccourci clavier"; case "text": return "Texte";
                 case "media": return "Multimédia"; case "brightness": return "Luminosité"; case "sleep": return "Veille"; case "next": return "Page suivante"; case "prev": return "Page précédente";
                 case "folder": return "Dossier"; case "back": return "Retour au dossier parent"; case "multi": return "Multi-action"; case "weather": return "Météo Alertes"; case "obs": return "OBS Studio"; case "delay": return "Délai";
             }
@@ -451,6 +463,7 @@ namespace ElgatoLink
                 case "app": return "Ouvrir : " + Path.GetFileName(s.Path ?? "");
                 case "text": return "Texte : " + s.Text;
                 case "website": return "Site : " + s.Path;
+                case "net": return "Réseau " + s.Path + " : " + s.Exec;
                 case "media": return "Multimédia : " + MediaNames[Math.Max(0, Math.Min(6, s.Idx))];
             }
             return TypeName(s.Type);

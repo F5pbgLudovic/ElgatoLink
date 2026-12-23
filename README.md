@@ -23,6 +23,10 @@ Application Windows **légère** pour piloter un **Stream Deck XL** (8 × 4 touc
 
 Touches OBS (scène, REC, pause, direct, caméra virtuelle, replay, muet d'une source, source visible, transition, raccourci) via le serveur WebSocket d'OBS (Outils > Réglages du serveur WebSocket), réglé dans « Réglages OBS… ». Éditeur : Suppr, Ctrl+Z / Ctrl+Y, Ctrl+C / Ctrl+V.
 
+## Commande réseau
+
+Action « Commande réseau » : requête HTTP (GET, ou POST avec contenu), message UDP ou TCP vers un hôte:port, avec fin de ligne en option.
+
 ## Utilisation
 
 1. **Fermez l'application Stream Deck d'Elgato** (une seule application peut piloter la touche à la fois).
@@ -74,6 +78,10 @@ A **lightweight** Windows application to drive a **Stream Deck XL** (8 × 4 keys
 ## OBS Studio
 
 OBS keys (scene, record, pause, stream, virtual camera, replay, mute, source visibility, transition, hotkey) through OBS's WebSocket server (Tools > WebSocket Server Settings), configured in "OBS settings…". Editor: Delete, Ctrl+Z / Ctrl+Y, Ctrl+C / Ctrl+V.
+
+## Network command
+
+"Network command" action: HTTP request (GET, or POST with a body), UDP or TCP message to host:port, optional CR LF.
 
 ## Usage
 

@@ -35,6 +35,7 @@ App Windows C# (.NET Framework 4.8, un seul exe, `csc` de Windows via `build.ps1
 - Icônes d'application : IShellItemImageFactory 256 px (KeyRender.ShellIcon), Update.exe → exe installé à côté ; rendu des touches à 4x (KeyRender.Hd), JPEG qualité 100.
 - Vérif micrologiciel (src\FwCheck.cs) : micrologiciels embarqués dans l'app Elgato (aucun point public) → au démarrage +30 s puis toutes les 24 h, compare la dernière version de l'app Elgato (gc-updates.elgato.com app-version-check) à la version installée/déjà signalée (Cfg.FwAppSeen) et affiche une bulle. Bulle NON essayée en réel (seul le cas « à jour » l'a été).
 - Touches « site web » sans image : favicon téléchargée directement depuis le site (src\Favicon.cs, cache %APPDATA%\ElgatoLink\favicons, échec = fichier .none ; TLS 1.2 forcé). Essai : `--test-favicon <png>`.
+- Action « Commande réseau » (type net : Path=http/udp/tcp, Exec=URL ou hôte:port, Text=contenu, Enter=CR LF) dans Actions.NetSend ; essai `--test-net <txt>` (écouteurs locaux) OK.
 
 ## Idées pour la suite
 Profils multiples / selon l'application active, glisser-déposer d'un .exe dans la grille, icône du `.exe` Windows Store, mise à jour automatique d'ElgatoLink par GitHub, appuis longs configurables.

@@ -29,6 +29,20 @@ namespace ElgatoLink
                 using (var g = System.Drawing.Graphics.FromImage(bm)) { g.Clear(System.Drawing.Color.Black); for (int i = 0; i < us.Length; i++) { var f = Favicon.Get(us[i]); if (f != null) g.DrawImage(f, i * 96 + 8, 8, 80, 80); } }
                 bm.Save(args[1]); return;
             }
+            if (args.Length >= 2 && args[0] == "--test-net")
+            {
+                var res = new System.Text.StringBuilder();
+                var udp = new System.Net.Sockets.UdpClient(14999); var tcp = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 15000); tcp.Start();
+                var hl = new System.Net.HttpListener(); hl.Prefixes.Add("http://127.0.0.1:15001/"); hl.Start();
+                Actions.Run(new KeyCfg { Type = "net", Path = "udp", Exec = "127.0.0.1:14999", Text = "bonjour" });
+                Actions.Run(new KeyCfg { Type = "net", Path = "tcp", Exec = "127.0.0.1:15000", Text = "ping", Enter = true });
+                Actions.Run(new KeyCfg { Type = "net", Path = "http", Exec = "http://127.0.0.1:15001/x", Text = "{\"a\":1}" });
+                var ep = new System.Net.IPEndPoint(System.Net.IPAddress.Any, 0); udp.Client.ReceiveTimeout = 4000;
+                try { res.AppendLine("udp=" + System.Text.Encoding.UTF8.GetString(udp.Receive(ref ep))); } catch (Exception e) { res.AppendLine("udp ECHEC " + e.Message); }
+                try { var c = tcp.AcceptTcpClient(); c.ReceiveTimeout = 3000; var b = new byte[100]; int n = c.GetStream().Read(b, 0, 100); res.AppendLine("tcp=" + System.Text.Encoding.UTF8.GetString(b, 0, n).Replace("\r", "<CR>").Replace("\n", "<LF>")); } catch (Exception e) { res.AppendLine("tcp ECHEC " + e.Message); }
+                try { var cx = hl.GetContext(); string body = new System.IO.StreamReader(cx.Request.InputStream).ReadToEnd(); res.AppendLine("http=" + cx.Request.HttpMethod + " " + cx.Request.ContentType + " " + body); cx.Response.StatusCode = 200; cx.Response.Close(); } catch (Exception e) { res.AppendLine("http ECHEC " + e.Message); }
+                System.IO.File.WriteAllText(args[1], res.ToString()); return;
+            }
             bool created;
             using (var mx = new Mutex(true, "ElgatoLink-F5PBG-single", out created))
             {

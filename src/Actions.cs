@@ -70,6 +70,30 @@ namespace ElgatoLink
             catch (Exception e) { Log.W("ouverture impossible : " + k.Path + " : " + e.Message); }
         }
 
+        // commande reseau : http (GET, ou POST si un contenu est fourni), udp ou tcp (texte, avec fin de ligne en option)
+        static void NetSend(KeyCfg k)
+        {
+            string proto = k.Path ?? "http", addr = (k.Exec ?? "").Trim(), body = k.Text ?? "";
+            try
+            {
+                if (proto == "http")
+                {
+                    System.Net.ServicePointManager.SecurityProtocol |= (System.Net.SecurityProtocolType)(3072 | 768);
+                    var rq = (System.Net.HttpWebRequest)System.Net.WebRequest.Create(addr); rq.Timeout = 8000; rq.UserAgent = "ElgatoLink";
+                    if (body.Length > 0) { rq.Method = "POST"; rq.ContentType = body.TrimStart().StartsWith("{") ? "application/json" : "text/plain; charset=utf-8"; var d = System.Text.Encoding.UTF8.GetBytes(body); rq.ContentLength = d.Length; using (var s = rq.GetRequestStream()) s.Write(d, 0, d.Length); }
+                    using (var rs = (System.Net.HttpWebResponse)rq.GetResponse()) Log.W("reseau http " + rq.Method + " " + addr + " -> " + (int)rs.StatusCode);
+                    return;
+                }
+                int i = addr.LastIndexOf(':'); if (i <= 0) { Log.W("reseau : adresse hote:port attendue (" + addr + ")"); return; }
+                string host = addr.Substring(0, i); int port = int.Parse(addr.Substring(i + 1));
+                var data = System.Text.Encoding.UTF8.GetBytes(body + (k.Enter ? "\r\n" : ""));
+                if (proto == "udp") using (var u = new System.Net.Sockets.UdpClient()) { u.Send(data, data.Length, host, port); }
+                else using (var t = new System.Net.Sockets.TcpClient()) { var ar = t.BeginConnect(host, port, null, null); if (!ar.AsyncWaitHandle.WaitOne(5000)) throw new TimeoutException("connexion"); t.EndConnect(ar); t.GetStream().Write(data, 0, data.Length); }
+                Log.W("reseau " + proto + " " + addr + " : " + data.Length + " octets");
+            }
+            catch (Exception e) { Log.W("reseau " + proto + " " + addr + " : " + e.Message); }
+        }
+
         // renvoie false si l'action est geree par le controleur (pages, luminosite, veille)
         public static void Run(KeyCfg k)
         {
@@ -83,6 +107,7 @@ namespace ElgatoLink
                 case "media": if (k.Idx >= 0 && k.Idx < MediaVk.Length) { Key(MediaVk[k.Idx], false); Key(MediaVk[k.Idx], true); } break;
                 case "delay": Thread.Sleep(Math.Max(0, k.Idx)); break;
                 case "multi": foreach (var s in k.Steps) Run(s); break;
+                case "net": var kk = k; ThreadPool.QueueUserWorkItem(_ => NetSend(kk)); break;
             }
         }
     }

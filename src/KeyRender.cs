@@ -144,7 +144,7 @@ namespace ElgatoLink
                 case "folder": t = "📁"; break; case "back": t = "↩"; break; case "next": t = "▶"; break; case "prev": t = "◀"; break;
                 case "media": t = new[] { "⏮", "⏯", "⏭", "⏹", "🔇", "🔊", "🔉" }[Math.Max(0, Math.Min(6, k.Idx))]; break;
                 case "brightness": t = k.Idx == 0 ? "☀+" : "☀−"; break; case "sleep": t = "☾"; break;
-                case "website": t = "🌐"; break; case "text": t = "Aa"; break; case "multi": t = "▶▶"; break; case "open": t = "📂"; break;
+                case "website": t = "🌐"; break; case "net": t = "⇄"; break; case "text": t = "Aa"; break; case "multi": t = "▶▶"; break; case "open": t = "📂"; break;
             }
             if (t == null) return;
             using (var f = new Font("Segoe UI Symbol", 30, FontStyle.Bold, GraphicsUnit.Pixel))
